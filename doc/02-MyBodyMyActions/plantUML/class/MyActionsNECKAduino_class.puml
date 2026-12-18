@@ -1,0 +1,115 @@
+@startuml
+
+top to bottom direction
+
+skinparam classAttributeIconSize 0
+skinparam packageStyle folder
+skinparam linetype polyline
+skinparam nodesep 25
+skinparam ranksep 50
+
+hide empty members
+
+package "neck2arduino" {
+    package "NECK" {
+        package "DSL" as NECK_DSL {
+
+            metaclass "Apparatus" as DSLApparatus <<macro>> {}
+            metaclass "Element" as DSLElement <<macro>> {}
+            metaclass "Act" as DSLAct <<macro>> {}
+
+            DSLApparatus "1" *-- "0..*" DSLElement
+        }
+
+        package "CORE" as NECK_CPP {
+
+            class "ActionFn" as ActionFn <<typedef>> #LightGray {
+                Response (*)(const NECKArgs&)
+            }
+
+            struct "ActionEntry" as ActionEntry #LightGray {
+                + elementName : const char*
+                + actionName : const char*
+                + fn : ActionFn
+                + next : ActionEntry*
+            }
+
+            enum "Response" as Response #LightGray {
+                <b>ALREADY [NOVO]</b>
+                EXECUTED
+                <b>INVALID [NOVO]</b>
+                PERCEPTED
+                <b>REJECTED [NOVO]</b>
+                <b>UNABLE [NOVO]</b>
+                UNAVAILABLE
+                UNCHANGED
+                <b>UNKNOWN [NOVO]</b>
+            }
+
+            class NECKArgs #LightGray {
+            }
+
+            class "Apparatus" as Apparatus {
+
+                - _jslp : JSON_SLP
+                - _actions : ActionEntry*
+                - _percepts : PerceptionEntry*
+                - _sensings : SensingEntry*
+                - _behavings : BehavingEntry*
+                - _apparatusID : uint32_t
+
+                + Apparatus(name : const char*)
+                + name() : const char*
+                
+                + {static} setPreparation(fn : PreparationFn) : void
+                + <b>addAction(elementName : const char*, actionName : const char*, fn : ActionFn) : void [NOVO]</b>
+                + addPerception(elementName : const char*, perceptName : const char*, type : PerceptionType, fn : PerceptionFn) : void
+                + addSensing(elementName : const char*, fn : SensingFn) : void
+                + addBehaving(elementName : const char*, fn : BehavingFn) : void
+                + addTrieb(const char* elementName, const char* triebName, TriebFn fn) : void
+
+                + {static} prepare() : void
+                + embody() : void
+                + bodyCycle() : void
+                + <b>inhabitance() : void [ALTERADO]</b>
+                + streamPercepts() : void
+                + <b>streamActions(onlyElement : const char*) : void [NOVO]</b>
+                + <b>streamAction(action : String, element : String, args : NECKArgs) : void [NOVO]</b>
+
+                - perceive(entry : PerceptionEntry*) : PerceptReturn
+                - sendHeader(request : const char*, response : Response) : void
+                - <b>sendActionResultJSON(elementName : const char*, actionName : const char*, response : Response) : void [NOVO]</b>
+                - <b>dispatchActionUnicast(elementName : const char*, actionName : const char*, args : const NECKArgs&) : Response [NOVO]</b>
+                - <b>dispatchActionBroadcast(actionName : const char*, args : const NECKArgs&) : bool [NOVO]</b>
+            }
+
+            ' Registros gerenciados pelo Apparatus
+            Apparatus ..[norank]> Response
+        }
+
+        DSLApparatus ..down.> Apparatus
+    }
+
+    package "JsonOverSLP" {
+        class "JSON_SLP" as JSON_SLP {
+        }
+    }
+
+    DSLAct ..> DSLElement
+    DSLAct ..> ActionEntry
+
+    Apparatus "1" *-- "0..*" ActionEntry
+
+    ActionEntry -down-> ActionFn
+
+    Response <.right. ActionFn
+    ActionFn .right.> NECKArgs
+
+    Apparatus *-[norank]- JSON_SLP
+
+    ' Organização visual
+    NECKArgs -[hidden]down-> JSON_SLP
+    Response -[hidden]down-> JSON_SLP
+}
+
+@enduml

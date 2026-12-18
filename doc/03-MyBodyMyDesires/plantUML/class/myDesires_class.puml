@@ -1,0 +1,217 @@
+@startuml
+
+top to bottom direction
+
+skinparam classAttributeIconSize 0
+skinparam packageStyle folder
+skinparam linetype ortho
+skinparam monochrome true
+skinparam nodesep 25
+skinparam ranksep 50
+
+hide empty members
+
+package org {
+    package json {
+        class JSONObject
+    }
+}
+
+' ============================================================
+' JASON
+' ============================================================
+
+package "jason" as pkg_jason {
+
+    package "asSemantics" {
+
+        class TransitionSystem {
+            + getAg() : Agent
+            + getC() : Circumstance
+            + updateEvents(e : Event) : void
+        }
+
+        class Circumstance {
+            + addEvent(e : Event) : void
+            + getEvents() : Queue<Event>
+            + getAllIntentions() : Iterator<Intention>
+        }
+
+        class Event {
+            + Event(t : Trigger)
+            + getTrigger() : Trigger
+        }
+
+        class Intention {
+            + iterator() : Iterator<IntendedMeans>
+        }
+
+        class IntendedMeans {
+            + getTrigger() : Trigger
+        }
+    }
+
+    package "asSyntax" {
+
+        class Trigger {
+            + Trigger(op : TEOperator, t : TEType, l : Literal)
+            + getLiteral() : Literal
+        }
+
+        class Literal
+    }
+
+TransitionSystem -right-> Circumstance
+
+Circumstance o-- "0..*" Event
+Circumstance o-- "0..*" Intention
+
+Intention *-right- "0..*" IntendedMeans
+
+Event .[norank].> Trigger
+IntendedMeans -right-> Trigger
+
+Trigger -left-> Literal
+
+' Organização interna do Jason
+Event -[hidden]right-> Intention
+}
+
+' ============================================================
+' JACAMO
+' ============================================================
+
+package jacamo {
+
+    package "infra" as pkg_infra {
+
+        class "JaCaMoAgArch" as JaCaMoAgArch {
+        }
+    }
+}
+
+' ============================================================
+' NECK
+' ============================================================
+
+package "neck" as pkg_neck {
+
+    class "Body" as Body {
+
+        - apparatus : neck.Apparatus[]
+        - bodyName : String
+
+        + Body(bodyName : String)
+
+        + act(actionTerm: Term, apparatusName: Atom): ApparatusResponse
+        + attachApparatus(implementation : neck.Apparatus, apparatusName : String) : boolean
+        + detachApparatusByName(apparatusName : String) : boolean
+        + <b>perceive(transitionSystem : TransitionSystem) : void [ALTERADO]</b>
+
+        - getApparatus(appName : Atom) : Apparatus
+        - getApparatusBySupportedAction(actionName: Term): Apparatus
+        - bodyPerceptionRevisionFunction(List<Literal> incoming) : List<Literal>
+        - removeOldPerceptions(List<Literal> bodyBeliefs, List<Literal> perceived, TransitionSystem ts) : void
+        - addNewPerceptions(List<Literal> bodyBeliefs, List<Literal> perceived, TransitionSystem ts) : void
+
+        - <b>bodyDesireRevisionFunction(transitionSystem : TransitionSystem, listOfDesires : List<Literal>) : void [NOVO]</b>
+        - <b>isSameDesire(desire : Literal, intention : Literal) : boolean [NOVO]</b>
+        - <b>isDesireAlreadyIntentioned(desire : Literal, intentions : Iterator<Intention>) : boolean [NOVO]</b>
+        - <b>isDesireAlreadyEvent(desire : Literal, events : Iterator<Event>) : boolean [NOVO]</b>
+    }
+
+    abstract class "Apparatus" as Apparatus {
+
+        - apparatusName : String
+        - hwAppName : String
+        - hwAppID : Long
+        - interoceptions : List<Literal>
+        - exteroceptions : List<Literal>
+        - proprioceptions : List<Literal>
+        - supportedActions: Set<String>
+        - <b>desires : List<Literal> [NOVO]</b>
+
+        # Apparatus()
+        {abstract} + act(actionTerm: Term): ApparatusResponse
+        + attach() : void
+        + detach() : void
+        + embody() : JSONObject
+        + <b>sense() : void [ALTERADO]</b>
+
+        # init() : void
+        {abstract} # requestActions(): JSONObject
+        # requestPercepts() : JSONObject
+
+        + getAllPerceptions() : List<Literal>
+        + <b>getAllDesires() : List<Literal> [NOVO]</b>
+        + getStatus() : boolean
+        + getConnectionStatus() : String
+        + getAddress() : String
+        + getHwAppName() : String
+        + getApparatusName() : String
+        + setApparatusName(apparatusName : String) : void
+        + supportsAction(actionName: String): boolean
+        - loadBodyActions(): void
+        - <b>loadDesires(apparatusResponse : JSONObject) : void [NOVO]</b>
+    }
+
+    package "defaults" as pkg_defaults {
+
+        class "SerialApparatus" as SerialApparatus {
+
+            - serialComm : neck.util.SerialComm
+
+            + SerialApparatus(address : String)
+
+            + act(actionTerm: Term): ApparatusResponse
+            + attach() : void
+            + detach() : void
+            + embody() : JSONObject
+            # requestActions() : JSONObject
+            + requestPercepts() : JSONObject
+
+            + getStatus() : boolean
+            + getConnectionStatus() : String
+            + getAddress() : String
+
+            - request(message : String, args : Object[]) : JSONObject
+            - prepareRequest(message : String, args : Object[]) : JSONObject
+            - <b>parseResponse(records : List<JSONObject>) : JSONObject [ALTERADO]</b>
+        }
+    }
+}
+
+' ============================================================
+' RELAÇÕES
+' ============================================================
+
+JaCaMoAgArch "1" --> "0..1" Body
+
+Body "1" o-- "1..*" Apparatus
+
+SerialApparatus --|> Apparatus
+
+JSONObject <..[norank] SerialApparatus
+
+Body ..> TransitionSystem
+
+' ============================================================
+' ORGANIZAÇÃO VISUAL
+' ============================================================
+
+' Org e JaCaMo acima do NECK
+JaCaMoAgArch -[hidden]right-> JSONObject
+JaCaMoAgArch -[hidden]down-> Body
+JSONObject -[hidden]down-> SerialApparatus
+
+Body -[hidden]down-> SerialApparatus
+Body -[hidden]down-> Apparatus
+Apparatus -[hidden]right-> SerialApparatus
+
+' Jason abaixo do NECK
+pkg_neck -[hidden]down-> pkg_jason
+
+Apparatus -[hidden]down-> Trigger
+SerialApparatus -[hidden]down-> Circumstance
+
+@enduml

@@ -5,14 +5,12 @@ import java.util.logging.Level;
 
 import neck.Apparatus;
 import neck.Body;
-import neck.model.BodyResponse;
+import neck.model.BodyParameters;
 import neck.util.CompilerLite;
 import neck.util.ReflectCall;
 import jaca.CAgentArch;
 import jacamo.project.JaCaMoAgentParameters;
-import jacamo.project.JaCaMoBodyParameters;
 import jacamo.project.JaCaMoWorkspaceParameters;
-import jason.RevisionFailedException;
 import jason.architecture.AgArch;
 import jason.asSemantics.Intention;
 import jason.asSyntax.*;
@@ -129,7 +127,7 @@ public class JaCaMoAgArch extends AgArch {
         }
 
         // CHON
-        createMyBody();
+        embody();
     }
 
     protected CAgentArch getCartagoArch() {
@@ -146,7 +144,7 @@ public class JaCaMoAgArch extends AgArch {
     @Override
     public Collection<Literal> perceive() {
         if (body != null) {
-            body.updatePercepts(getTS());
+            body.perceive(getTS());
             return null;
         }else {
             return null;
@@ -154,11 +152,11 @@ public class JaCaMoAgArch extends AgArch {
     }
 
 
-    private void createMyBody(){
+    private void embody(){
         CompilerLite.ensureEnvClassLoaderInstalled("src/bdy");
-        Collection<JaCaMoBodyParameters> bodies = JaCaMoLauncher.getJaCaMoRunner().getJaCaMoProject().getBodies();
+        Collection<BodyParameters> bodies = JaCaMoLauncher.getJaCaMoRunner().getJaCaMoProject().getBodies();
 
-        for (JaCaMoBodyParameters b : bodies) {
+        for (BodyParameters b : bodies) {
             if(getAgName().equals(b.getName())){
                 for (var e : b.getApparatusEntries()) {
                     String name = e.getKey();
@@ -169,7 +167,7 @@ public class JaCaMoAgArch extends AgArch {
                         if (created instanceof Apparatus) {
                             if(getAgtBody().attachApparatus((Apparatus) created, name)){
                                 /* loading plans */
-                                ((Apparatus) created).loadPlansFromDevice();
+                                ((Apparatus) created).loadTacitKnowledge();
                                 Plan[] plans = ((Apparatus) created).getPlans();
                                 if (plans != null){
                                     for(int i=0; i< plans.length; i++){
@@ -194,18 +192,9 @@ public class JaCaMoAgArch extends AgArch {
         }
     }
 
-   /*rivate void loadPlans(){
-        Agent ag = ts.getAg();
-        PlanLibrary pl = ag.getPL();
-    }*/
     public Body getAgtBody(){
         if(this.body == null) this.body = new Body(getAgName());
         return this.body;
     }
 
-    //@Override
-    /*public BodyResponse realWorldAct(Term term, String apparatusName){
-        if(this.body == null) this.body = new Body(getAgName());
-        return body.act(term, apparatusName);
-    }*/
 }

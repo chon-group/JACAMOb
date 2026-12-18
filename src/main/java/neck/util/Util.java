@@ -1,21 +1,18 @@
 package neck.util;
 
 import com.fazecast.jSerialComm.SerialPort;
-import jason.NoValueException;
 import jason.asSyntax.*;
 import neck.Apparatus;
-import neck.DefaultApparatus;
-import neck.model.BodyResponse;
+import neck.defaults.SerialApparatus;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
+import java.math.BigDecimal;
 import java.text.Normalizer;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.logging.Logger;
-
-import static neck.util.CompilerLite.logger;
 
 public class Util {
     private static Logger logger = Logger.getLogger("NECK");
@@ -59,13 +56,15 @@ public class Util {
         return ASSyntax.createLiteral(json.getString(key));
     }
 
-    public static Literal addJSONArrayAsTermsInLiteral(Literal literal, JSONArray args) {
-
+      public static Literal addJSONArrayAsTermsInLiteral(Literal literal, JSONArray args) {
         /* EXPECTED
           "args":[0,1,2]
         */
         if (args != null){
             for (int i = 0; i < args.length(); i++) {
+                //Log...
+                //Object obj = args.get(i);
+                //System.out.println("ARG >>> value=" + obj + " class=" + obj.getClass().getName());
                 literal.addTerm(jsonObjectToTerm(args.get(i)));
             }
         }
@@ -129,13 +128,13 @@ public class Util {
         String[] availablePorts = getAvailableSerialPorts();
         for(int i=0; i<availablePorts.length; i++){
             Apparatus tempApparatus = null;
-            tempApparatus = new DefaultApparatus(availablePorts[i]);
+            tempApparatus = new SerialApparatus(availablePorts[i]);
             if (tempApparatus.getStatus() && apparatusName.toString().equals(tempApparatus.getHwAppName())){
-                tempApparatus.disconnect();
+                tempApparatus.detach();
                 logger.info("Apparatus "+apparatusName.toString()+" found at "+availablePorts[i]);
                 return ASSyntax.createString(availablePorts[i]);
             }
-            tempApparatus.disconnect();
+            tempApparatus.detach();
         }
         logger.severe("Apparatus "+apparatusName.toString()+" not found!");
         return null;
@@ -188,7 +187,7 @@ public class Util {
     }
 
     /* PRIVATES */
-    private static Term jsonObjectToTerm(Object object) {
+    public static Term jsonObjectToTerm(Object object) {
 
         if(object != null && object != JSONObject.NULL){
             switch (object) {
@@ -196,6 +195,7 @@ public class Util {
                 case Integer i -> {return ASSyntax.createNumber(i);}
                 case Long    l -> {return ASSyntax.createNumber(l);}
                 case Double  d -> {return ASSyntax.createNumber(d);}
+                case BigDecimal bd -> {return ASSyntax.createNumber(bd.doubleValue());} /* tratando BigDecimal como Double */
                 case String  s -> {
                     s = s.trim();
                     if (!s.isEmpty() && s.matches("[a-z][a-zA-Z0-9_]*")) {

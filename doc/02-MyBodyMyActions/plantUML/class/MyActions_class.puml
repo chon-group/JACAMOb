@@ -1,0 +1,239 @@
+/'  ************** INSTRUCTIONS ****************************************
+CLI:    sudo apt install graphviz plantuml; plantuml -tpdf arquivo.puml
+Online: https://www.planttext.com
+VSCode: https://marketplace.visualstudio.com/items?itemName=jebbs.plantuml
+'/
+@startuml
+
+top to bottom direction
+
+skinparam classAttributeIconSize 0
+skinparam packageStyle folder
+skinparam linetype ortho
+' skinparam linetype polyline
+'skinparam linetype spline
+skinparam nodesep 35
+skinparam ranksep 80
+
+package org {
+    package json {
+        class JSONObject
+    }
+}
+
+' ============================================================
+' JASON
+' ============================================================
+
+package jason {
+
+    package "stdlib" {
+        package "myBody" {
+            class "act" as myBodyAct #LightGray
+        }
+    }
+
+    package "asSemantics" as pkg_jason_semantics {
+
+        class "TransitionSystem" as TransitionSystem
+
+        class "DefaultInternalAction" as DefaultInternalAction {
+            + execute(ts: TransitionSystem, un: Unifier, args: Term[]): Object
+        }
+    }
+
+    package "asSyntax" as pkg_jason_syntax {
+
+        interface "Term" as Term
+
+        class "Literal" as Literal
+
+        Literal .left.|> Term
+    }
+}
+
+' ============================================================
+' JACAMO
+' ============================================================
+
+package jacamo {
+
+    package "infra" as pkg_infra {
+
+        class "JaCaMoAgArch" as JaCaMoAgArch {
+        }
+    }
+}
+
+' ============================================================
+' NECK
+' ============================================================
+
+package "neck" as pkg_neck {
+
+    package "model" as pkg_model {
+
+        enum "PerceptionType" as PerceptionType {
+        }
+
+        enum "ApparatusResponse" as ApparatusResponse {
+            <b>ALREADY [NOVO]</b>
+            EXECUTED
+            <b>INVALID [NOVO]</b>
+            PERCEPTED
+            <b>REJECTED [NOVO]</b>
+            <b>UNABLE [NOVO]</b>
+            UNAVAILABLE
+            UNCHANGED
+            <b>UNKNOWN [NOVO]</b>
+            --
+            {static} + toApparatusResponse(jsonObject : JSONObject): ApparatusResponse
+            {static} + toApparatusResponse(bodyResponse : String): ApparatusResponse
+            + toTerm(): Term
+            + <b>toERRORTerm(): Term [NOVO]</b>
+        }
+    }
+
+    package "internalActions" as internalActions {
+
+        class "BodyAct" as Act #LightGray {
+            + getMinArgs(): int
+            + getMaxArgs(): int
+            # checkArguments(args: Term[]): void
+            + execute(ts: TransitionSystem, un: Unifier, args: Term[]): Object
+            {static} - currentAgtBody(ts: TransitionSystem): Body
+        }
+    }
+
+    Act <|-[norank]- myBodyAct
+
+    class "Body" as Body {
+
+        - apparatus : neck.Apparatus[]
+        - bodyName : String
+
+        + Body(bodyName : String)
+
+        + <b>act(actionTerm: Term, apparatusName: Atom): ApparatusResponse [NOVO]</b>
+        + attachApparatus(implementation : neck.Apparatus, apparatusName : String) : boolean
+        + detachApparatusByName(apparatusName : String) : boolean
+        + perceive(transitionSystem : TransitionSystem) : void
+
+        - getApparatus(appName : Atom) : Apparatus
+        - <b>getApparatusBySupportedAction(actionName: Term): Apparatus [NOVO]</b>
+        - bodyPerceptionRevisionFunction(List<Literal> incoming) : List<Literal>
+        - removeOldPerceptions(List<Literal> bodyBeliefs, List<Literal> perceived, TransitionSystem ts) : void
+        - addNewPerceptions(List<Literal> bodyBeliefs, List<Literal> perceived, TransitionSystem ts) : void
+    }
+
+    Act ..[norank]> TransitionSystem
+
+    
+    Apparatus ..[norank]> ApparatusResponse
+    ApparatusResponse ..> Term
+    Apparatus ..> Literal
+
+    abstract class "Apparatus" as Apparatus {
+
+        - apparatusName : String
+        - hwAppName : String
+        - hwAppID : Long
+        - interoceptions : List<Literal>
+        - exteroceptions : List<Literal>
+        - proprioceptions : List<Literal>
+        - <b>supportedActions: Set<String> [NOVO]</b>
+
+        # Apparatus()
+        {abstract} + <b>act(actionTerm: Term): ApparatusResponse [NOVO]</b>
+        + attach() : void
+        + detach() : void
+        + embody() : JSONObject
+        + sense() : void
+
+        # init() : void
+        {abstract} # <b>requestActions(): JSONObject [NOVO]</b>
+        # requestPercepts() : JSONObject
+
+        + getAllPerceptions() : List<Literal>
+        + getStatus() : boolean
+        + getConnectionStatus() : String
+        + getAddress() : String
+        + getHwAppName() : String
+        + getApparatusName() : String
+        + setApparatusName(apparatusName : String) : void
+        + <b>supportsAction(actionName: String): boolean [NOVO]</b>
+        - <b>loadBodyActions(): void [NOVO]</b>
+    }
+
+    package "defaults" as pkg_defaults {
+
+        class "SerialApparatus" as SerialApparatus {
+
+            - serialComm : neck.util.SerialComm
+
+            + SerialApparatus(address : String)
+
+            + <b>act(actionTerm: Term): ApparatusResponse [NOVO]</b>
+            + attach() : void
+            + detach() : void
+            + embody() : JSONObject
+            # <b>requestActions() : JSONObject [NOVO]</b>
+            + requestPercepts() : JSONObject
+
+            + getStatus() : boolean
+            + getConnectionStatus() : String
+            + getAddress() : String
+
+            - request(message : String, args : Object[]) : JSONObject
+            - prepareRequest(message : String, args : Object[]) : JSONObject
+            - parseResponse(records : List<JSONObject>) : JSONObject
+        }
+    }
+}
+
+' ============================================================
+' RELAÇÕES
+' ============================================================
+
+Act -[norank]-|> DefaultInternalAction
+
+Act ..[norank]> JaCaMoAgArch
+Act ..[norank]> Body
+Act ..[norank]> ApparatusResponse
+
+Apparatus ..[norank]> PerceptionType
+
+JaCaMoAgArch "1" --> "0..1" Body
+
+Body "1" o-- "1..*" Apparatus
+
+SerialApparatus --|> Apparatus
+
+JSONObject <..[norank] SerialApparatus
+
+
+' ============================================================
+' ORGANIZAÇÃO VISUAL
+' ============================================================
+
+' Org e JaCaMo acima do NECK
+JSONObject -[hidden]right-> JaCaMoAgArch
+JSONObject -[hidden]down-> SerialApparatus
+JaCaMoAgArch -[hidden]down-> Body
+
+' Primeiro nível
+SerialApparatus -[hidden]right-> Body
+
+' Segundo nível
+Body -[hidden]down-> Apparatus
+SerialApparatus -[hidden]down-> pkg_model
+pkg_model -[hidden]right-> Apparatus
+
+' Terceiro nível
+Apparatus -[hidden]down-> Act
+
+' Jason abaixo do NECK
+ApparatusResponse -[hidden]down-> Literal
+Act -[hidden]down-> DefaultInternalAction
+Act -[hidden]down-> myBodyAct
+@enduml

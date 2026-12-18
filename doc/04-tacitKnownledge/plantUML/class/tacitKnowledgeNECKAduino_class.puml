@@ -1,0 +1,134 @@
+@startuml
+
+top to bottom direction
+
+skinparam monochrome true
+skinparam classAttributeIconSize 0
+skinparam packageStyle folder
+skinparam linetype ortho
+skinparam nodesep 25
+skinparam ranksep 30
+skinparam shadowing false
+
+hide empty members
+
+package "neck2arduino" {
+
+    package "NECK" {
+
+        ' ====================================================
+        ' DSL
+        ' ====================================================
+
+        package "DSL" as NECK_DSL {
+
+            metaclass "Apparatus" as DSLApparatus <<macro>> {}
+
+            metaclass "TacitKnowledge" as DSLTacitKnowledge <<macro>> #LightGray {}
+
+            DSLApparatus "1" *-right- "0..*" DSLTacitKnowledge
+
+        }
+
+
+        ' ====================================================
+        ' CORE
+        ' ====================================================
+
+        package "CORE" as NECK_CPP {
+
+            struct "TacitEntry" as TacitEntry #LightGray {
+
+                + skill : const char*
+                + context : const char*
+                + plan : const char*
+
+            }
+
+
+            class "Apparatus" as Apparatus {
+
+                - _jslp : JSON_SLP
+                - _actions : ActionEntry*
+                - _percepts : PerceptionEntry*
+                - _triebs : TriebEntry*
+                - _sensings : SensingEntry*
+                - _behavings : BehavingEntry*
+                - _apparatusID : uint32_t
+
+                + Apparatus(name : const char*)
+                + name() : const char*
+
+                + {static} setPreparation(fn : PreparationFn) : void
+                + addAction(elementName : const char*, actionName : const char*, fn : ActionFn) : void
+                + addPerception(elementName : const char*, perceptName : const char*, type : PerceptionType, fn : PerceptionFn) : void
+                + addSensing(elementName : const char*, fn : SensingFn) : void
+                + addBehaving(elementName : const char*, fn : BehavingFn) : void
+                + addTrieb(elementName : const char*, triebName : const char*, fn : TriebFn) : void
+
+                + {static} prepare() : void
+                + embody() : void
+                + bodyCycle() : void
+                + <b>inhabitance() : void [ALTERADO]</b>
+
+                + streamPercepts() : void
+                + streamTriebs() : void
+                + streamActions(onlyElement : const char*) : void
+                + streamAction(action : String, element : String, args : NECKArgs) : void
+                + <b>streamKnowHow() : void [NOVO]</b>
+
+                - perceive(entry : PerceptionEntry*) : PerceptReturn
+                - sendHeader(request : const char*, response : Response) : void
+                - sendActionResultJSON(elementName : const char*, actionName : const char*, response : Response) : void
+                - dispatchActionUnicast(elementName : const char*, actionName : const char*, args : const NECKArgs&) : Response
+                - dispatchActionBroadcast(actionName : const char*, args : const NECKArgs&) : bool
+                - sendTriebJSON(elementName : const char*, triebName : const char*, drang : double) : void
+
+                {static} - <b>copyPROGMEM(source : const char*, output : char*, outputSize : size_t) : void [NOVO]</b>
+
+            }
+
+        }
+
+
+        ' ====================================================
+        ' RELACIONAMENTOS DSL - CORE
+        ' ====================================================
+
+        DSLApparatus ..down.> Apparatus
+
+        DSLTacitKnowledge .[norank].> TacitEntry
+
+        Apparatus ..down.> TacitEntry : streamKnowHow()
+
+    }
+
+
+    ' ========================================================
+    ' JSON OVER SLP
+    ' ========================================================
+
+    package "JsonOverSLP" as pkg_jsonslp {
+
+        class "JSON_SLP" as JSON_SLP {
+        }
+
+    }
+
+
+    ' ========================================================
+    ' COMUNICAÇÃO
+    ' ========================================================
+
+    Apparatus *-down- JSON_SLP
+
+
+    ' ========================================================
+    ' ORGANIZAÇÃO VISUAL
+    ' ========================================================
+
+    TacitEntry -[hidden]down- JSON_SLP
+
+}
+
+@enduml

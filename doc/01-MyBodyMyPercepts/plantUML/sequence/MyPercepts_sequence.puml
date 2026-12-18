@@ -1,0 +1,114 @@
+ 
+/'  ************** INSTRUCTIONS ****************************************
+CLI:    sudo apt install graphviz plantuml; plantuml -tpdf arquivo.puml
+Online: https://www.planttext.com
+VSCode: https://marketplace.visualstudio.com/items?itemName=jebbs.plantuml
+'/
+@startuml
+skinparam BoxPadding 5
+skinparam maxMessageSize 180
+
+participant JaCaMo
+participant NECK
+participant Jason
+participant JaCa
+participant CArtAgO
+participant DEVICE
+
+activate DEVICE
+activate JaCaMo
+
+group #faf6f1 Iniciando Dimensão dos Agentes
+JaCaMo -> Jason : infra.JaCaMoLauncher.\nstartAgs()
+activate Jason
+Jason -> Jason : RunLocalMAS.startAgs()
+Jason -> Jason : jason.infra.local.RunLocalMAS.\ncreateAgsThreads()
+Jason -> Jason : infra.local.LocalAgArch.run
+end
+
+
+
+== CICLO DE RACIOCÍNIO DO AGENTE ==
+
+
+group #faf6f1 jason.infra.local.LocalAgArch.reasoningCycle()
+
+    group #faf6f1 jason.infra.local.LocalAgArch.sense
+        Jason -> JaCa : asSemantics.\nTransitionSystem.sense
+        activate Jason
+        activate JaCa
+        JaCa -> CArtAgO : CAgentArch.\nperceive
+        activate CArtAgO
+        CArtAgO -> CArtAgO: AgentSession.\nfetchNextPercept()
+        return
+        
+        JaCa -> Jason : CAgentArch.\naddObsPropertiesBel
+        activate Jason
+        Jason -> Jason : bb.DefaultBeliefBase.add
+        return
+        return
+        
+        Jason -> JaCaMo : architecture.AgArch.perceive
+        activate JaCaMo
+        JaCaMo -> NECK : infra.JaCaMoAgArch.perceive
+        activate NECK
+        group #aeabab  Percepção Corporal do Agente
+            NECK -> NECK : Body.perceive()
+            activate NECK
+            
+            
+            NECK -> NECK : Apparatus.sense()
+            activate NECK
+            NECK -> DEVICE : Apparatus.requestPercepts()
+            activate DEVICE
+            DEVICE -> DEVICE : NECKApparatus.bodyCycle()
+            activate DEVICE
+            DEVICE -> DEVICE : NECKApparatus.streamPercepts()
+            activate DEVICE
+            DEVICE -> DEVICE : NECKApparatus.perceive() 
+            return
+            return
+            return
+            return
+            
+
+            
+            NECK -> NECK : Body.bodyPerceptionRevisionFuntion()
+            activate NECK
+            NECK -> Jason : Body.removeOldPerceptions()
+            activate Jason
+            Jason -> Jason : bb.DefaultBeliefBase.remove()
+            Jason -> Jason : asSemantics.Circumstance.addEvent()
+            return
+
+            NECK -> Jason : Body.addNewPerceptions()
+            activate Jason
+            Jason -> Jason : bb.DefaultBeliefBase.add()
+            Jason -> Jason : asSemantics.Circumstance.addEvent()
+            return
+            
+
+            return
+        
+        return
+        end
+        return
+        return
+
+        
+        Jason -> Jason : architecture.AgArch.checkMail
+        activate Jason
+        Jason -> Jason : asSemantics.Circumstance.addEvent
+        return
+        deactivate Jason
+
+    end
+
+
+
+end
+
+deactivate JaCaMo
+
+@enduml
+

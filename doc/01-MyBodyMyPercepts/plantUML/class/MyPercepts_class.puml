@@ -1,0 +1,219 @@
+' /'  ************** INSTRUCTIONS ****************************************
+' CLI:    sudo apt install graphviz plantuml; plantuml -tpdf arquivo.puml
+' Online: https://www.planttext.com
+' VSCode: https://marketplace.visualstudio.com/items?itemName=jebbs.plantuml
+' '/
+
+@startuml
+
+top to bottom direction
+
+skinparam classAttributeIconSize 0
+skinparam packageStyle folder
+skinparam linetype polyline
+skinparam nodesep 35
+skinparam ranksep 60
+
+package org {
+    package json {
+        class JSONObject
+    }
+}
+
+' ============================================================
+' JASON
+' ============================================================
+
+package jason {
+
+    package "asSemantics" as pkg_jason_semantics {
+
+        class "TransitionSystem" as TransitionSystem {
+            + getAg() : Agent
+            + getC() : Circumstance
+        }
+
+        class "Agent" as Agent {
+            + getBB() : BeliefBase
+        }
+
+        class "Circumstance" as Circumstance {
+            + addEvent(ev : Event) : void
+        }
+
+        class "Event" as Event
+    }
+
+    package "bb" as pkg_jason_bb {
+
+        abstract "BeliefBase" as BeliefBase {
+            + add(l : Literal) : boolean
+            + remove(l : Literal) : boolean
+        }
+    }
+
+    package "asSyntax" as pkg_jason_syntax {
+
+        class "Literal" as Literal
+    }
+
+    TransitionSystem --> Agent
+    TransitionSystem --> Circumstance
+
+    Circumstance o-- "0..*" Event
+
+    Literal <-- BeliefBase
+    BeliefBase <-- Agent
+}
+
+' ============================================================
+' JACAMO
+' ============================================================
+
+package jacamo {
+
+    package "infra" as pkg_infra {
+
+        class "JaCaMoAgArch" as JaCaMoAgArch {
+
+            - body : neck.Body = null
+
+            + init() : void
+            - embody() : void
+            + <b>perceive() : Collection<Literal> [ALTERADO]</b>
+        }
+    }
+}
+
+' ============================================================
+' NECK
+' ============================================================
+
+package "neck" as pkg_neck {
+
+    package "model" as pkg_model {
+
+        enum "PerceptionType" as PerceptionType #LightGray {
+
+            INTEROCEPTION
+            PROPRIOCEPTION
+            EXTEROCEPTION
+
+            + getKey() : String
+        }
+
+        enum "ApparatusResponse" as ApparatusResponse #LightGray {
+
+            EXECUTED
+            PERCEPTED
+            UNAVAILABLE
+            UNCHANGED
+            --
+            {static} + toApparatusResponse(jsonObject : JSONObject) : ApparatusResponse
+            {static} + toApparatusResponse(bodyResponse : String) : ApparatusResponse
+            + toTerm() : Term
+        }
+    }
+
+    class "Body" as Body {
+
+        - apparatus : neck.Apparatus[]
+        - bodyName : String
+
+        + Body(bodyName : String)
+
+        + attachApparatus(implementation : neck.Apparatus, apparatusName : String) : boolean
+        + detachApparatusByName(apparatusName : String) : boolean
+        + <b>perceive(transitionSystem : TransitionSystem) : void [NOVO]</b>
+
+        - getApparatusByName(appName : jason.asSyntax.Atom) : neck.Apparatus
+        - <b>bodyPerceptionRevisionFunction(List<Literal> incoming) : List<Literal> [NOVO]</b>
+        - <b>removeOldPerceptions(List<Literal> bodyBeliefs, List<Literal> perceived, TransitionSystem ts) : void [NOVO]</b>
+        - <b>addNewPerceptions(List<Literal> bodyBeliefs, List<Literal> perceived, TransitionSystem ts) : void [NOVO]</b>
+    }
+
+    abstract class "Apparatus" as Apparatus {
+
+        - apparatusName : String
+        - hwAppName : String
+        - hwAppID : Long
+        - <b>interoceptions : List<Literal> [NOVO]</b>
+        - <b>exteroceptions : List<Literal> [NOVO]</b>
+        - <b>proprioceptions : List<Literal> [NOVO]</b>
+
+        # Apparatus()
+        + attach() : void
+        + detach() : void
+        + embody() : JSONObject
+        + <b>sense() : void [NOVO]</b>
+
+        # init() : void
+        # <b>requestPercepts() : JSONObject [NOVO]</b>
+
+        + <b>getAllPerceptions() : List<Literal> [NOVO]</b>
+        + getStatus() : boolean
+        + getConnectionStatus() : String
+        + getAddress() : String
+        + getHwAppName() : String
+        + getApparatusName() : String
+        + setApparatusName(apparatusName : String) : void
+    }
+
+    package "defaults" as pkg_defaults {
+
+        class "SerialApparatus" as SerialApparatus {
+
+            - serialComm : neck.util.SerialComm
+
+            + SerialApparatus(address : String)
+
+            + attach() : void
+            + detach() : void
+            + embody() : JSONObject
+            # <b>requestPercepts() : JSONObject [NOVO]</b>
+
+            + getStatus() : boolean
+            + getConnectionStatus() : String
+            + getAddress() : String
+
+            - request(message : String, args : Object[]) : JSONObject
+            - prepareRequest(message : String, args : Object[]) : JSONObject
+            - parseResponse(records : List<JSONObject>) : JSONObject
+        }
+    }
+
+    Body ..> TransitionSystem
+    Body ..> Literal
+
+    Apparatus ..> Literal
+    Apparatus ..> ApparatusResponse
+}
+
+' ============================================================
+' RELAÇÕES
+' ============================================================
+
+Apparatus ..> PerceptionType
+
+JaCaMoAgArch "1" --> "0..1" Body
+
+Body "1" o-- "0..*" Apparatus
+
+SerialApparatus --|> Apparatus
+
+JSONObject <.. SerialApparatus
+
+' ============================================================
+' ORGANIZAÇÃO VISUAL
+' ============================================================
+
+' Model ao lado de Apparatus
+ApparatusResponse -[hidden]right- Apparatus
+
+' Jason abaixo do NECK
+Apparatus -[hidden]down- Literal
+
+' JaCaMo acima do NECK
+JaCaMoAgArch -[hidden]down- Body
+
+@enduml

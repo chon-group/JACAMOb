@@ -1,0 +1,22 @@
+mas proofJaCaMoAndEJasonArch {
+
+  agent rosie{
+    join: livingRoom
+    focus: livingRoom.presenceSensor
+    focus: livingRoom.airConditioner
+    roles: housekeeper in householdStaff
+    ag-arch: EJasonArch
+  }
+
+  workspace livingRoom {
+    artifact presenceSensor : jetsons.home.PresenceSensor()
+    artifact airConditioner : jetsons.home.AirConditioner()
+  }
+
+  organisation jetsonsFamily : jetsons.xml {
+    group householdStaff : householdGroup {
+    responsible-for: cleaning
+    }
+    scheme cleaning : cleaningScheme
+  }
+}

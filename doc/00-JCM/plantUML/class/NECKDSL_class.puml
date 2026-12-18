@@ -1,0 +1,182 @@
+@startuml
+
+top to bottom direction
+
+skinparam classAttributeIconSize 0
+skinparam packageStyle folder
+' skinparam linetype ortho
+' skinparam linetype polyline
+skinparam nodesep 20
+skinparam ranksep 45
+
+package "neck2arduino" {
+
+    package "NECK" as NECK_PKG {
+
+        package "DSL" as NECK_DSL {
+
+            metaclass "Apparatus" as DSLApparatus <<macro>> #LightGray {
+                + Apparatus(NAME){ ... }
+                - setup() : void
+                - loop() : void
+            }
+
+            metaclass "Element" as DSLElement <<macro>> #LightGray {
+                + Element(EL)
+            }
+
+            metaclass "Preparation" as DSLPreparation <<macro>> #LightGray {
+                + Preparation { ... }
+            }
+
+
+            metaclass "Sensing" as DSLSensing <<macro>> #LightGray {
+                + Sensing(EL) { ... }
+            }
+
+            metaclass "Behaving" as DSLBehaving <<macro>> #LightGray {
+                + Behaving(EL) { ... }
+            }
+
+            metaclass "Percept" as DSLPercept <<macro>> #LightGray {
+                + Percept(EL, NAME, PerceptionType){ ... }
+            }
+
+
+            metaclass "Act" as DSLAct <<macro>> #LightGray {
+                + Act(EL, NAME){ ... }
+            }
+
+
+
+            DSLApparatus "1" *-right- "0..*" DSLElement
+            
+            DSLSensing *--  DSLElement
+            DSLBehaving *--  DSLElement
+            DSLAct *--  DSLElement
+            DSLPercept *--  DSLElement
+            
+
+             DSLSensing -[hidden]right-> DSLBehaving
+            DSLPercept -[hidden]right-> DSLAct
+
+            DSLBehaving -[hidden]down-> DSLPreparation
+            DSLElement -[hidden]right-> DSLPreparation
+        }
+
+        package "CORE" as NECK_CPP {
+
+            enum "PerceptionType" as PerceptionType #LightGray{
+                INTEROCEPTION
+                PROPRIOCEPTION
+                EXTEROCEPTION
+            }
+            DSLPercept ..> PerceptionType
+
+            class "Apparatus" as Apparatus #LightGray {
+                - _jslp : JSON_SLP
+                - _actions : ActionEntry*
+                - _percepts : PerceptionEntry*
+                - _sensings : SensingEntry*
+                - _behavings : BehavingEntry*
+                - _apparatusID : uint32_t
+
+                + Apparatus(name : const char*)
+                + name() : const char*
+                --
+                + {static} setPreparation(fn : PreparationFn) : void
+                + addAction(elementName : const char*, actionName : const char*, fn : ActionFn) : void
+                + addPerception(elementName : const char*, perceptName : const char*, type : PerceptionType, fn : PerceptionFn) : void
+                + addSensing(elementName : const char*, fn : SensingFn) : void
+                + addBehaving(elementName : const char*, fn : BehavingFn) : void
+                --
+                + {static} prepare() : void
+                + embody() : void
+                + bodyCycle() : void
+            }
+
+
+            struct "ElementDef" as ElementDef #LightGray {
+                + name : const char*
+                + apparatus : Apparatus*
+            }
+
+            struct "SensingEntry" as SensingEntry #LightGray {
+                + elementName : const char*
+                + fn : SensingFn
+                + next : SensingEntry*
+            }
+
+            struct "BehavingEntry" as BehavingEntry #LightGray {
+                + elementName : const char*
+                + fn : BehavingFn
+                + next : BehavingEntry*
+            }
+
+            struct "ActionEntry" as ActionEntry #LightGray {
+                + elementName : const char*
+                + actionName : const char*
+                + fn : ActionFn
+                + next : ActionEntry*
+            }
+
+            struct "PerceptionEntry" as PerceptionEntry #LightGray {
+                + elementName : const char*
+                + perceptName : const char*
+                + type : PerceptionType
+                + fn : PerceptionFn
+                + next : PerceptionEntry*
+            }
+
+            ActionEntry <.. Apparatus
+            PerceptionEntry <.. Apparatus
+
+
+            BehavingEntry <.. Apparatus
+            SensingEntry <.. Apparatus
+
+            ElementDef -[hidden]right-> ActionEntry
+            
+        }
+
+        ' DSL -> CORE
+        DSLApparatus ..down.> Apparatus
+        ' DSLElement ..down.> ElementDef
+        ElementDef ..down.> Apparatus
+        DSLElement ..down.> ElementDef
+        DSLPreparation ..down.> Apparatus
+        DSLSensing ..down.> SensingEntry
+        DSLBehaving ..down.> BehavingEntry
+
+    }
+
+    package "JsonOverSLP" as SLP_PKG {
+
+        class "JSON_SLP" as JSON_SLP #LightGray {
+            + incoming() : bool
+            + startTransmission() : void
+            + endTransmission() : void
+            + transmit(doc : JsonDocument&) : void
+        }
+    }
+
+    Apparatus *-down- JSON_SLP
+}
+
+package "ArduinoJson" {
+    class "JsonDocument" as JsonDocument
+}
+
+JSON_SLP ..down.> JsonDocument
+
+DSLAct ..down.> ActionEntry
+DSLPercept ..down.> PerceptionEntry
+
+' Vertical organization
+DSLApparatus -[hidden]down-> Apparatus
+PerceptionType -[hidden]down-> JSON_SLP
+JSON_SLP -[hidden]down-> JsonDocument
+
+Apparatus -left-> PerceptionType
+
+@enduml

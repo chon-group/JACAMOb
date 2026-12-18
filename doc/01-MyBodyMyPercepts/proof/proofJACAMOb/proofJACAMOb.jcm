@@ -1,0 +1,23 @@
+mas proofJACAMOb {
+  agent rosie{
+    join: livingRoom
+    focus: livingRoom.presenceSensor
+    focus: livingRoom.airConditioner
+    roles: housekeeper in householdStaff
+    body :
+      apparatus duster     : neck.defaults.SerialApparatus("/dev/ttyEmulatedPort0")
+      apparatus locomotion : neck.defaults.SerialApparatus("/dev/ttyEmulatedPort1")
+  }
+
+  workspace livingRoom {
+    artifact presenceSensor : jetsons.home.PresenceSensor()
+    artifact airConditioner : jetsons.home.AirConditioner()
+  }
+
+  organisation jetsonsFamily : jetsons.xml {
+    group householdStaff : householdGroup {
+      responsible-for: cleaning
+    }
+    scheme cleaning : cleaningScheme
+  }
+}

@@ -1,0 +1,218 @@
+@startuml
+
+top to bottom direction
+
+skinparam classAttributeIconSize 0
+skinparam packageStyle folder
+' skinparam linetype ortho
+skinparam linetype polyline
+skinparam nodesep 35
+skinparam ranksep 45
+
+
+' ============================================================
+' JASON
+' ============================================================
+
+package "jason" as pkg_jason {
+
+    package "jason.mas2j" as pkg_mas2j {
+
+        class "MAS2JProject" as JasonMAS2JProject
+        class "ClassParameters" as ClassParameters
+
+        ClassParameters -[hidden]left-> JasonMAS2JProject
+    }
+
+    package "jason.architecture" as pkg_architecture {
+        class "AgArch" as JasonAgArch
+    }
+}
+
+
+' ============================================================
+' JACAMO
+' ============================================================
+
+package "jacamo" as pkg_jacamo {
+
+    package "jacamo.project" as pkg_project {
+
+        class "JaCaMoGroupParameters" as JaCaMoGroupParameters
+        class "JaCaMoOrgParameters" as JaCaMoOrgParameters
+        class "JaCaMoWorkspaceParameters" as JaCaMoWorkspaceParameters
+        class "JaCaMoProject" as JaCaMoProject
+
+        package "jacamo.project.parser" as pkg_parser {
+
+            class "JaCaMoProjectParser" as JaCaMoProjectParser {
+
+                ~ project : JaCaMoProject
+
+                ~ parse(directory : String) : JaCaMoProject
+                + classDef() : ClassParameters
+
+                + organisation() : void
+                + institution() : void
+                + workspace() : void
+                + <b>agent() : void [ALTERADO]</b>
+
+                + group(org : JaCaMoOrgParameters) : JaCaMoGroupParameters
+                + scheme(org : JaCaMoOrgParameters) : void
+                + artifact(wks : JaCaMoWorkspaceParameters) : void
+                + <b>apparatus(bdy : BodyParameters) : void [NOVO]</b>
+            }
+        }
+    }
+
+    package "jacamo.infra" as pkg_infra {
+
+        class "JaCaMoAgArch" as JaCaMoAgArch {
+
+            - <b>body : neck.Body = null [NOVO]</b>
+
+            + <b>init() : void [ALTERADO]</b>
+            - <b>embody() : void [NOVO]</b>
+        }
+    }
+}
+
+
+' ============================================================
+' NECK
+' ============================================================
+
+package "neck" as pkg_neck {
+
+    class "Body" as Body #LightGray {
+
+        - apparatus : neck.Apparatus[]
+        - bodyName : String
+
+        + Body(bodyName : String)
+
+        + attachApparatus(implementation : Apparatus) : boolean
+        + attachApparatus(implementation : Apparatus, apparatusName : String) : boolean
+        + detachApparatusByName(apparatusName : String) : boolean
+
+        - getApparatusByName(appName : jason.asSyntax.Atom) : Apparatus
+    }
+
+
+    abstract class "Apparatus" as Apparatus #LightGray {
+
+        - apparatusName : String
+        - hwAppName : String
+        - hwAppID : Long
+
+        # Apparatus()
+
+        # initializeApparatus() : void
+
+        # attach() : void
+        + detach() : void
+
+        + getStatus() : boolean
+        + getConnectionStatus() : String
+        + getAddress() : String
+
+        + embody() : JSONObject
+
+        + getHwAppName() : String
+        + getApparatusName() : String
+        + setApparatusName(apparatusName : String) : void
+    }
+
+
+    package "neck.model" as pkg_model {
+
+        class "BodyParameters" as BodyParameters #LightGray {
+
+            - name : String
+            - apparatus : Map<String, ClassParameters>
+
+            + setName(n : String) : void
+            + getName() : String
+            + addApparatus(apparatusName : String, className : ClassParameters) : void
+            + getApparatusEntries() : Set<Map.Entry<String, ClassParameters>>
+            + toString() : String
+        }
+    }
+
+
+    package "neck.defaults" as pkg_defaults {
+
+        class "SerialApparatus" as SerialApparatus #LightGray {
+
+            - serialComm : neck.util.SerialComm
+
+            + SerialApparatus(address : String)
+
+            # attach() : void
+            + detach() : void
+
+            + getStatus() : boolean
+            + getConnectionStatus() : String
+            + getAddress() : String
+
+            + embody() : JSONObject
+
+            - request(message : String, args : Object[]) : JSONObject
+            - prepareRequest(message : String, args : Object[]) : JSONObject
+            - parseResponse(records : List<JSONObject>) : JSONObject
+        }
+    }
+}
+
+
+' ============================================================
+' RELAÇÕES
+' ============================================================
+
+' BodyParameters -[norank]-> ClassParameters
+BodyParameters -[norank]up-> ClassParameters
+JaCaMoProjectParser --> JaCaMoProject
+JaCaMoProjectParser --> JaCaMoGroupParameters
+JaCaMoProjectParser --> JaCaMoOrgParameters
+JaCaMoProjectParser --> JaCaMoWorkspaceParameters
+JaCaMoProjectParser -up-> ClassParameters
+
+' BodyParameters -up-> ClassParameters
+
+
+
+JaCaMoAgArch .down.> BodyParameters
+JaCaMoAgArch "1" -down-> "0..1" Body
+
+Body "1" o-- "0..*" Apparatus
+
+SerialApparatus -right-|> Apparatus
+
+JasonMAS2JProject <|-down- JaCaMoProject
+JaCaMoAgArch -up-|> JasonAgArch
+
+
+' ============================================================
+' ORGANIZAÇÃO VISUAL
+' ============================================================
+
+' Organização horizontal das classes do JaCaMo
+JaCaMoProjectParser -[hidden]down-> JaCaMoWorkspaceParameters
+JaCaMoWorkspaceParameters -[hidden]right-> JaCaMoProject
+JaCaMoProject -[hidden]right-> JaCaMoGroupParameters
+JaCaMoGroupParameters -[hidden]right-> JaCaMoOrgParameters
+
+' Organização vertical dos pacotes principais
+pkg_jason -[hidden]down-> pkg_jacamo
+pkg_jacamo -[hidden]down-> pkg_neck
+
+' Organização horizontal do Jason
+ClassParameters -[hidden]right-> JasonAgArch
+
+' Alinhamento vertical entre JaCaMo e NECK
+JaCaMoProject -[hidden]down-> BodyParameters
+
+' Organização interna do NECK
+BodyParameters -[hidden]down-> Body
+
+@enduml
