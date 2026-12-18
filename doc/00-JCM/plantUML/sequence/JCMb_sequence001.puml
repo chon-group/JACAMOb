@@ -1,0 +1,96 @@
+ 
+/'  ************** INSTRUCTIONS ****************************************
+CLI:    sudo apt install graphviz plantuml; plantuml -tpdf arquivo.puml
+Online: https://www.planttext.com
+VSCode: https://marketplace.visualstudio.com/items?itemName=jebbs.plantuml
+'/
+@startuml
+
+
+actor Designer
+participant JaCaMo
+participant NECK
+participant Jason
+
+
+
+Designer -> JaCaMo : JACAMOb(project.jcm)
+
+== INTERPRETAÇÃO DO PROJETO DE SISTEMA MULTIAGENTE==
+    activate JaCaMo
+
+        JaCaMo -> JaCaMo: infra.JaCaMoLauncher.init()
+        JaCaMo -> Jason : infra.JaCaMoLauncher.parseArgs()
+
+
+
+    activate Jason
+    Jason -> Jason : infra.local.RunLocalMAS.parseArgs()
+    return
+
+    
+    JaCaMo -> JaCaMo : project.parser.JaCaMoProjectParser.parse()
+
+    
+
+    group #faf6f1 Interpretação da Dimensão dos Agentes
+    JaCaMo -> Jason : project.JaCaMoProject.<init>
+    activate Jason
+    
+    Jason -> Jason : mas2j.AgentParameters.setupDefault()
+    return
+
+    group #aeabab Interpretação da Especificação Corporal dos Agentes
+    
+    JaCaMo -> JaCaMo : project.parser.JaCaMoProjectParser.agent()
+    JaCaMo -> JaCaMo : project.parser.JaCaMoProjectParser.apparatus()
+    JaCaMo -> NECK : project.JaCaMoProject.addBody()
+    activate NECK
+
+
+    
+    NECK -> NECK   : model.BodyParameters.addApparatus()
+    return
+
+    end
+
+    JaCaMo -> JaCaMo : project.JaCaMoAgentParameters.addInitBel()
+    JaCaMo -> JaCaMo : project.JaCaMoAgentParameters.addInitGoal()
+
+    JaCaMo -> JaCaMo : project.JaCaMoAgentParameters.addWorkspace()
+    JaCaMo -> JaCaMo : project.JaCaMoAgentParameters.addFocus()
+    JaCaMo -> JaCaMo : project.JaCaMoAgentParameters.addRole()
+
+
+    
+    end 
+
+    group #faf6f1 Interpretação da Dimensal Ambiental
+        JaCaMo -> JaCaMo : project.parser.JaCaMoProjectParser.workspace()
+        JaCaMo -> JaCaMo : project.parser.JaCaMoProjectParser.artifact()
+        JaCaMo -> JaCaMo : project.JaCaMoWorkspaceParameters.addArtifact()
+        JaCaMo -> JaCaMo : project.JaCaMoProject.addWorkspace()
+    end
+
+    group #faf6f1 Interpretação da Dimensal Organizacional
+    JaCaMo -> JaCaMo : project.parser.JaCaMoProjectParser.institution()
+    JaCaMo -> JaCaMo : project.JaCaMoInstParameters.addParameter()
+    JaCaMo -> JaCaMo : project.JaCaMoProject.addInstitution()
+
+    JaCaMo -> JaCaMo : project.parser.JaCaMoProjectParser.organisation()
+    
+    JaCaMo -> JaCaMo : project.parser.JaCaMoProjectParser.group()
+
+    JaCaMo -> JaCaMo : project.JaCaMoGroupParameters.addResponsibleFor()
+    JaCaMo -> JaCaMo : project.JaCaMoOrgParameters.addGroup()
+
+    JaCaMo -> JaCaMo : project.parser.JaCaMoProjectParser.scheme()
+    JaCaMo -> JaCaMo : project.JaCaMoOrgParameters.addScheme()
+    JaCaMo -> JaCaMo : project.JaCaMoProject.addOrg()
+    JaCaMo -> JaCaMo : project.JaCaMoAgentParameters.addWorkspace()
+    end
+
+    JaCaMo -> JaCaMo : jacamo.infra.JaCaMoLauncher.loadPackages()
+
+
+@enduml

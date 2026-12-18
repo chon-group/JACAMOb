@@ -1,87 +1,79 @@
-
 @startuml
 
 top to bottom direction
 
 skinparam classAttributeIconSize 0
 skinparam packageStyle folder
-skinparam linetype ortho
+' skinparam linetype ortho
+' skinparam linetype polyline
 skinparam nodesep 20
 skinparam ranksep 45
 
 package "neck2arduino" {
 
-    package "NECK" {
+    package "NECK" as NECK_PKG {
 
         package "DSL" as NECK_DSL {
 
-            metaclass "Apparatus" as DSLApparatus <<macro>> #MistyRose {
+            metaclass "Apparatus" as DSLApparatus <<macro>> #LightGray {
                 + Apparatus(NAME){ ... }
                 - setup() : void
                 - loop() : void
             }
 
-            metaclass "Element" as DSLElement <<macro>> #MistyRose {
+            metaclass "Element" as DSLElement <<macro>> #LightGray {
                 + Element(EL)
             }
 
-            metaclass "Preparation" as DSLPreparation <<macro>> #MistyRose {
+            metaclass "Preparation" as DSLPreparation <<macro>> #LightGray {
                 + Preparation { ... }
             }
 
 
-            metaclass "Sensing" as DSLSensing <<macro>> #MistyRose {
+            metaclass "Sensing" as DSLSensing <<macro>> #LightGray {
                 + Sensing(EL) { ... }
             }
 
-            metaclass "Behaving" as DSLBehaving <<macro>> #MistyRose {
+            metaclass "Behaving" as DSLBehaving <<macro>> #LightGray {
                 + Behaving(EL) { ... }
             }
 
-            metaclass "Percept" as DSLPercept <<macro>> #MistyRose {
+            metaclass "Percept" as DSLPercept <<macro>> #LightGray {
                 + Percept(EL, NAME, PerceptionType){ ... }
             }
 
-            metaclass "Trieb" as DSLTrieb <<macro>> #MistyRose {
-                + Percept(EL, NAME){ ... }
-            }
 
-            metaclass "Act" as DSLAct <<macro>> #MistyRose {
+            metaclass "Act" as DSLAct <<macro>> #LightGray {
                 + Act(EL, NAME){ ... }
             }
 
 
 
-            DSLApparatus "1" *-- "0..*" DSLElement
+            DSLApparatus "1" *-right- "0..*" DSLElement
             
             DSLSensing *--  DSLElement
             DSLBehaving *--  DSLElement
             DSLAct *--  DSLElement
             DSLPercept *--  DSLElement
-            DSLTrieb *--  DSLElement
-
-            ' Perception and action specification
             
 
-            ' Organize macros
-            DSLSensing -[hidden]right-> DSLBehaving
-            DSLBehaving -[hidden]right-> DSLApparatus
-            ' DSLApparatus -[hidden]right-> DSLPreparation
-            DSLPreparation -[hidden]right-> DSLApparatus 
-
+             DSLSensing -[hidden]right-> DSLBehaving
             DSLPercept -[hidden]right-> DSLAct
+
+            DSLBehaving -[hidden]down-> DSLPreparation
+            DSLElement -[hidden]right-> DSLPreparation
         }
 
         package "CORE" as NECK_CPP {
 
-            enum "PerceptionType" as PerceptionType #MistyRose{
+            enum "PerceptionType" as PerceptionType #LightGray{
                 INTEROCEPTION
                 PROPRIOCEPTION
                 EXTEROCEPTION
             }
             DSLPercept ..> PerceptionType
 
-            class "Apparatus" as Apparatus #MistyRose {
+            class "Apparatus" as Apparatus #LightGray {
                 - _jslp : JSON_SLP
                 - _actions : ActionEntry*
                 - _percepts : PerceptionEntry*
@@ -97,7 +89,6 @@ package "neck2arduino" {
                 + addPerception(elementName : const char*, perceptName : const char*, type : PerceptionType, fn : PerceptionFn) : void
                 + addSensing(elementName : const char*, fn : SensingFn) : void
                 + addBehaving(elementName : const char*, fn : BehavingFn) : void
-                + addTrieb(const char* elementName, const char* triebName, TriebFn fn) : void
                 --
                 + {static} prepare() : void
                 + embody() : void
@@ -105,37 +96,31 @@ package "neck2arduino" {
             }
 
 
-            struct "ElementDef" as ElementDef #MistyRose {
+            struct "ElementDef" as ElementDef #LightGray {
                 + name : const char*
                 + apparatus : Apparatus*
             }
 
-            struct "SensingEntry" as SensingEntry #MistyRose {
+            struct "SensingEntry" as SensingEntry #LightGray {
                 + elementName : const char*
                 + fn : SensingFn
                 + next : SensingEntry*
             }
 
-            struct "TriebEntry" as TriebEntry #MistyRose {
-                + elementName : const char*
-                + fn : TriebFn
-                + next : TriebEntry*
-            }
-
-            struct "BehavingEntry" as BehavingEntry #MistyRose {
+            struct "BehavingEntry" as BehavingEntry #LightGray {
                 + elementName : const char*
                 + fn : BehavingFn
                 + next : BehavingEntry*
             }
 
-            struct "ActionEntry" as ActionEntry #MistyRose {
+            struct "ActionEntry" as ActionEntry #LightGray {
                 + elementName : const char*
                 + actionName : const char*
                 + fn : ActionFn
                 + next : ActionEntry*
             }
 
-            struct "PerceptionEntry" as PerceptionEntry #MistyRose {
+            struct "PerceptionEntry" as PerceptionEntry #LightGray {
                 + elementName : const char*
                 + perceptName : const char*
                 + type : PerceptionType
@@ -143,21 +128,15 @@ package "neck2arduino" {
                 + next : PerceptionEntry*
             }
 
-            ' Apparatus  *-- "0..*" ActionEntry
             ActionEntry <.. Apparatus
-            ' Apparatus  *-- "0..*" PerceptionEntry
             PerceptionEntry <.. Apparatus
-            TriebEntry <.. Apparatus
 
 
-            ' Apparatus "1" <-- "0..*" ElementDef
-            ' Apparatus *-- "0..*" SensingEntry
-            ' Apparatus *-- "0..*" BehavingEntry
             BehavingEntry <.. Apparatus
             SensingEntry <.. Apparatus
 
-            ' ElementDef -[hidden]right-> SensingEntry
-            ' SensingEntry -[hidden]right-> BehavingEntry
+            ElementDef -[hidden]right-> ActionEntry
+            
         }
 
         ' DSL -> CORE
@@ -168,12 +147,12 @@ package "neck2arduino" {
         DSLPreparation ..down.> Apparatus
         DSLSensing ..down.> SensingEntry
         DSLBehaving ..down.> BehavingEntry
-        DSLTrieb ..down.> TriebEntry
+
     }
 
-    package "JsonOverSLP" {
+    package "JsonOverSLP" as SLP_PKG {
 
-        class "JSON_SLP" as JSON_SLP #MistyRose {
+        class "JSON_SLP" as JSON_SLP #LightGray {
             + incoming() : bool
             + startTransmission() : void
             + endTransmission() : void
@@ -195,9 +174,9 @@ DSLPercept ..down.> PerceptionEntry
 
 ' Vertical organization
 DSLApparatus -[hidden]down-> Apparatus
-Apparatus -[hidden]right-> JSON_SLP
+PerceptionType -[hidden]down-> JSON_SLP
 JSON_SLP -[hidden]down-> JsonDocument
 
-Apparatus --> PerceptionType
+Apparatus -left-> PerceptionType
 
 @enduml

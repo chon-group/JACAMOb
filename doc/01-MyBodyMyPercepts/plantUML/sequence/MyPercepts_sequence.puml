@@ -5,9 +5,9 @@ Online: https://www.planttext.com
 VSCode: https://marketplace.visualstudio.com/items?itemName=jebbs.plantuml
 '/
 @startuml
+skinparam BoxPadding 5
+skinparam maxMessageSize 180
 
-
-actor Designer
 participant JaCaMo
 participant NECK
 participant Jason
@@ -19,10 +19,10 @@ activate DEVICE
 activate JaCaMo
 
 group #faf6f1 Iniciando Dimensão dos Agentes
-JaCaMo -> Jason : infra.JaCaMoLauncher.startAgs()
+JaCaMo -> Jason : infra.JaCaMoLauncher.\nstartAgs()
 activate Jason
 Jason -> Jason : RunLocalMAS.startAgs()
-Jason -> Jason : jason.infra.local.RunLocalMAS.createAgsThreads()
+Jason -> Jason : jason.infra.local.RunLocalMAS.\ncreateAgsThreads()
 Jason -> Jason : infra.local.LocalAgArch.run
 end
 
@@ -34,15 +34,15 @@ end
 group #faf6f1 jason.infra.local.LocalAgArch.reasoningCycle()
 
     group #faf6f1 jason.infra.local.LocalAgArch.sense
-        Jason -> JaCa : asSemantics.TransitionSystem.sense
+        Jason -> JaCa : asSemantics.\nTransitionSystem.sense
         activate Jason
         activate JaCa
-        JaCa -> CArtAgO : CAgentArch.perceive
+        JaCa -> CArtAgO : CAgentArch.\nperceive
         activate CArtAgO
-        CArtAgO -> CArtAgO: AgentSession.fetchNextPercept()
+        CArtAgO -> CArtAgO: AgentSession.\nfetchNextPercept()
         return
         
-        JaCa -> Jason : CAgentArch.addObsPropertiesBel
+        JaCa -> Jason : CAgentArch.\naddObsPropertiesBel
         activate Jason
         Jason -> Jason : bb.DefaultBeliefBase.add
         return
@@ -52,7 +52,7 @@ group #faf6f1 jason.infra.local.LocalAgArch.reasoningCycle()
         activate JaCaMo
         JaCaMo -> NECK : infra.JaCaMoAgArch.perceive
         activate NECK
-        group #f19890 Percepção Corporal do Agente
+        group #aeabab  Percepção Corporal do Agente
             NECK -> NECK : Body.perceive()
             activate NECK
             

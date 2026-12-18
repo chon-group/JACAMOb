@@ -1,18 +1,19 @@
-/'  ************** INSTRUCTIONS ****************************************
-CLI:    sudo apt install graphviz plantuml; plantuml -tpdf arquivo.puml
-Online: https://www.planttext.com
-VSCode: https://marketplace.visualstudio.com/items?itemName=jebbs.plantuml
+/'
+CLI: sudo apt install graphviz plantuml
+plantuml -tpdf arquivo.puml
 '/
 
 @startuml
 
 top to bottom direction
 
+skinparam monochrome true
 skinparam classAttributeIconSize 0
 skinparam packageStyle folder
 skinparam linetype ortho
 skinparam nodesep 25
 skinparam ranksep 30
+skinparam shadowing false
 
 hide empty members
 
@@ -20,7 +21,6 @@ hide empty members
 ' ============================================================
 ' JAVA
 ' ============================================================
-
 
 package "java.lang" as pkg_java_lang {
 
@@ -40,24 +40,35 @@ package jacamo {
     package "infra" as pkg_infra {
 
         class "JaCaMoAgArch" as JaCaMoAgArch {
-     
         }
-
-     
 
         class "JaCaMoLauncher" as JaCaMoLauncher {
 
-            - <color:red><b>embodimentMonitor : EmbodimentMonitor</b></color>
+            - <b>embodimentMonitor : EmbodimentMonitor [NOVO]</b>
 
             {static} + getJaCaMoRunner() : JaCaMoLauncher
 
-            + <color:orange><b>start() : void</b></color>
-            + <color:orange><b>finish(deadline : int, stopJVM : boolean, exitValue : int) : void</b></color>
+            + <b>start() : void [ALTERADO]</b>
+            + <b>finish(deadline : int, stopJVM : boolean, exitValue : int) : void [ALTERADO]</b>
 
         }
 
-        JaCaMoAgArch -[hidden]right- JaCaMoLauncher
-        
+        JaCaMoLauncher -[hidden]right- JaCaMoAgArch
+
+    }
+
+}
+
+
+' ============================================================
+' JSON
+' ============================================================
+
+package org {
+
+    package json {
+
+        class JSONObject
 
     }
 
@@ -69,9 +80,6 @@ package jacamo {
 ' ============================================================
 
 package "neck" as pkg_neck {
-
-
-
 
     class "Body" as Body {
 
@@ -85,8 +93,8 @@ package "neck" as pkg_neck {
         + detachApparatusByName(apparatusName : String) : boolean
         + perceive(transitionSystem : TransitionSystem) : void
 
-        + <color:red><b>getPlansByApparatusName(apparatusName : String) : Plan[]</b></color>
-        + <color:red><b>getApparatusNameByAddress(address : String) : String</b></color>
+        + <b>getPlansByApparatusName(apparatusName : String) : Plan[] [NOVO]</b>
+        + <b>getApparatusNameByAddress(address : String) : String [NOVO]</b>
 
         - getApparatus(appName : Atom) : Apparatus
         - getApparatusBySupportedAction(actionName : Term) : Apparatus
@@ -112,7 +120,7 @@ package "neck" as pkg_neck {
         - proprioceptions : List<Literal>
         - supportedActions : Set<String>
         - desires : List<Literal>
-        - <color:red><b>tacitKnowledge : List<Plan></b></color>
+        - <b>tacitKnowledge : List<Plan> [NOVO]</b>
 
         # Apparatus()
         {abstract} + act(actionTerm : Term) : ApparatusResponse
@@ -124,7 +132,7 @@ package "neck" as pkg_neck {
         # init() : void
         {abstract} # requestActions() : JSONObject
         {abstract} # requestPercepts() : JSONObject
-        {abstract} # <color:red><b>requestKnowHow() : JSONObject</b></color>
+        {abstract} # <b>requestKnowHow() : JSONObject [NOVO]</b>
 
         + getAllPerceptions() : List<Literal>
         + getAllDesires() : List<Literal>
@@ -136,57 +144,12 @@ package "neck" as pkg_neck {
         + setApparatusName(apparatusName : String) : void
         + supportsAction(actionName : String) : boolean
 
-        + <color:red><b>loadTacitKnowledge() : void</b></color>
-        + <color:red><b>getPlans() : Plan[]</b></color>
+        + <b>loadTacitKnowledge() : void [NOVO]</b>
+        + <b>getPlans() : Plan[] [NOVO]</b>
 
         - loadBodyActions() : void
         - loadDesires(apparatusResponse : JSONObject) : void
-        - <color:red><b>addKnowHow(trigger : String, context : String, body : String) : void</b></color>
-
-    }
-
-
-    ' ========================================================
-    ' NECK - INTERNAL ACTIONS
-    ' ========================================================
-
-    package "internalActions" as pkg_internalActions {
-
-        class "AttachApparatus" as AttachApparatus #FFDDDD {
-
-            - appName : Term
-            - appAddress : Term
-            - response : Term
-            - forceName : boolean
-
-            + getMinArgs() : int
-            + getMaxArgs() : int
-            # checkArguments(args : Term[]) : void
-            + execute(ts : TransitionSystem, un : Unifier, args : Term[]) : Object
-
-            - getAppAddressAsString() : String
-            {static} - currentAgtBody(ts : TransitionSystem) : Body
-
-        }
-
-
-        class "DetachApparatus" as DetachApparatus #FFDDDD {
-
-            - appName : Term
-            - appAddress : Term
-
-            + getMinArgs() : int
-            + getMaxArgs() : int
-            # checkArguments(args : Term[]) : void
-            + execute(ts : TransitionSystem, un : Unifier, args : Term[]) : Object
-
-            - getAppNameAsString() : String
-            - getAppAddressAsString() : String
-            {static} - currentAgtBody(ts : TransitionSystem) : Body
-
-        }
-
-        AttachApparatus -[hidden]down- DetachApparatus
+        - <b>addKnowHow(trigger : String, context : String, body : String) : void [NOVO]</b>
 
     }
 
@@ -197,7 +160,7 @@ package "neck" as pkg_neck {
 
     package "util" as pkg_util {
 
-        class "EmbodimentMonitor" as EmbodimentMonitor #FFDDDD {
+        class "EmbodimentMonitor" as EmbodimentMonitor #LightGray {
 
             + start() : void
             + run() : void
@@ -232,16 +195,61 @@ package "neck" as pkg_neck {
             + embody() : JSONObject
             + requestActions() : JSONObject
             + requestPercepts() : JSONObject
-            + <color:red><b>requestKnowHow() : JSONObject</b></color>
+            + <b>requestKnowHow() : JSONObject [NOVO]</b>
 
             + getStatus() : boolean
             + getConnectionStatus() : String
             + getAddress() : String
             - request(message : String, args : Object[]) : JSONObject
             - prepareRequest(message : String, args : Object[]) : JSONObject
-            - <color:orange><b>parseResponse(records : List<JSONObject>) : JSONObject</b></color>
+            - <b>parseResponse(records : List<JSONObject>) : JSONObject [ALTERADO]</b>
 
         }
+
+    }
+
+
+    ' ========================================================
+    ' NECK - INTERNAL ACTIONS
+    ' ========================================================
+
+    package "internalActions" as pkg_internalActions {
+
+        class "AttachApparatus" as AttachApparatus #LightGray {
+
+            - appName : Term
+            - appAddress : Term
+            - response : Term
+            - forceName : boolean
+
+            + getMinArgs() : int
+            + getMaxArgs() : int
+            # checkArguments(args : Term[]) : void
+            + execute(ts : TransitionSystem, un : Unifier, args : Term[]) : Object
+
+            - getAppAddressAsString() : String
+            {static} - currentAgtBody(ts : TransitionSystem) : Body
+
+        }
+
+
+        class "DetachApparatus" as DetachApparatus #LightGray {
+
+            - appName : Term
+            - appAddress : Term
+
+            + getMinArgs() : int
+            + getMaxArgs() : int
+            # checkArguments(args : Term[]) : void
+            + execute(ts : TransitionSystem, un : Unifier, args : Term[]) : Object
+
+            - getAppNameAsString() : String
+            - getAppAddressAsString() : String
+            {static} - currentAgtBody(ts : TransitionSystem) : Body
+
+        }
+
+        AttachApparatus -[hidden]right- DetachApparatus
 
     }
 
@@ -254,14 +262,21 @@ package "neck" as pkg_neck {
 
     SerialApparatus -left-|> Apparatus
 
-    AttachApparatus .left.> Body
-    DetachApparatus .left.> Body
+    AttachApparatus .[norank].> Body
+    DetachApparatus .[norank].> Body
 
-    AttachApparatus .down.> SerialApparatus
+    AttachApparatus .[norank].> SerialApparatus
 
-    ' Organização horizontal do NECK
-    Body -[hidden]right- AttachApparatus
-    AttachApparatus -[hidden]right- EmbodimentMonitor
+    ' ========================================================
+    ' ORGANIZAÇÃO VISUAL DO NECK
+    ' ========================================================
+
+    Body -[hidden]right- EmbodimentMonitor
+
+    Apparatus -[hidden]right- SerialApparatus
+
+    Apparatus -[hidden]down- AttachApparatus
+    SerialApparatus -[hidden]down- DetachApparatus
 
 }
 
@@ -272,7 +287,16 @@ package "neck" as pkg_neck {
 
 package jason {
 
-    package "asSemantics" {
+    package "infra.local" as pkg_jason_infra {
+
+        class LocalAgArch {
+            + broadcast(message : Message) : void
+        }
+
+    }
+
+
+    package "asSemantics" as pkg_semantics {
 
         class TransitionSystem {
             + getAg() : Agent
@@ -293,7 +317,7 @@ package jason {
     }
 
 
-    package "asSyntax" {
+    package "asSyntax" as pkg_syntax {
 
         class Plan {
         }
@@ -302,12 +326,12 @@ package jason {
             {static} + parsePlan(plan : String) : Plan
         }
 
-        ASSyntax .right.> Plan
+        ASSyntax .down.> Plan
 
     }
 
 
-    package "stdlib.myBody" {
+    package "stdlib.myBody" as pkg_myBody {
 
         class attach {
         }
@@ -320,37 +344,16 @@ package jason {
     }
 
 
-    package "infra.local" {
-
-        class LocalAgArch {
-            + broadcast(message : Message) : void
-        }
-
-    }
-
-    PlanLibrary o-down- Plan
-
-    ' Organização horizontal dos pacotes do Jason
-    ASSyntax -[hidden]right- LocalAgArch
-    LocalAgArch -[hidden]right- attach
-    detach -[hidden]right- TransitionSystem
-
-}
+    PlanLibrary o-right- Plan
 
 
+    ' ========================================================
+    ' ORGANIZAÇÃO VISUAL DO JASON
+    ' ========================================================
 
-
-' ============================================================
-' JSON
-' ============================================================
-
-package org {
-
-    package json {
-
-        class JSONObject
-
-    }
+    LocalAgArch -[hidden]right- TransitionSystem
+    TransitionSystem -[hidden]right- ASSyntax
+    ASSyntax -[hidden]right- attach
 
 }
 
@@ -370,16 +373,16 @@ JaCaMoLauncher "1" *-down- "1" EmbodimentMonitor
 
 Body .down.> TransitionSystem
 
-SerialApparatus .up.> JSONObject
+SerialApparatus .[norank].> JSONObject
 
 
 ' ============================================================
 ' CONHECIMENTO TÁCITO
 ' ============================================================
 
-Apparatus "1" o-down-  Plan
+Apparatus "1" o-down- Plan
 
-Apparatus .down.> ASSyntax 
+Apparatus .down.> ASSyntax
 
 
 ' ============================================================
@@ -387,10 +390,12 @@ Apparatus .down.> ASSyntax
 ' ============================================================
 
 attach -up-|> AttachApparatus
+
 detach -up-|> DetachApparatus
 
-AttachApparatus .down.> PlanLibrary  
-DetachApparatus .down.> PlanLibrary 
+AttachApparatus .[norank].> PlanLibrary
+
+DetachApparatus .down.> PlanLibrary
 
 
 ' ============================================================
@@ -399,33 +404,17 @@ DetachApparatus .down.> PlanLibrary
 
 EmbodimentMonitor .up.|> Runnable
 
-EmbodimentMonitor .up.> JaCaMoLauncher
+EmbodimentMonitor .[norank].> JaCaMoLauncher
 
-EmbodimentMonitor .down.> LocalAgArch
+EmbodimentMonitor .[norank].> LocalAgArch
 
 
 ' ============================================================
-' ORGANIZAÇÃO VISUAL
+' ORGANIZAÇÃO VISUAL GERAL
 ' ============================================================
 
-' Pacotes superiores
-pkg_java_lang -[hidden]right- pkg_infra
-
-JSONObject -[hidden]right- JaCaMoAgArch
-JaCaMoAgArch -[hidden]right- JaCaMoLauncher
-JaCaMoLauncher -[hidden]right- Runnable
-
-JSONObject -[hidden]down- Body
-JaCaMoAgArch -[hidden]down- Body
-JaCaMoLauncher -[hidden]down- EmbodimentMonitor
-
-
-' Alinhamento dos pacotes inferiores
 Apparatus -[hidden]down- ASSyntax
-EmbodimentMonitor -[hidden]down- LocalAgArch
-
-DetachApparatus -[hidden]down- PlanLibrary
-
-
+AttachApparatus -[hidden]down- attach
+DetachApparatus -[hidden]down- detach
 
 @enduml

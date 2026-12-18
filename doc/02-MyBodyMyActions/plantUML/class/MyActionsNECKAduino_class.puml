@@ -1,13 +1,14 @@
-
 @startuml
 
 top to bottom direction
+
 skinparam classAttributeIconSize 0
 skinparam packageStyle folder
- skinparam linetype ortho
- skinparam nodesep 25
- skinparam ranksep 50
- hide empty members
+skinparam linetype polyline
+skinparam nodesep 25
+skinparam ranksep 50
+
+hide empty members
 
 package "neck2arduino" {
     package "NECK" {
@@ -15,89 +16,78 @@ package "neck2arduino" {
 
             metaclass "Apparatus" as DSLApparatus <<macro>> {}
             metaclass "Element" as DSLElement <<macro>> {}
-            
-            metaclass "Act" as DSLAct <<macro>>  {}
+            metaclass "Act" as DSLAct <<macro>> {}
 
             DSLApparatus "1" *-- "0..*" DSLElement
-            
         }
 
         package "CORE" as NECK_CPP {
 
-            class "ActionFn" as ActionFn <<typedef>> #MistyRose {
+            class "ActionFn" as ActionFn <<typedef>> #LightGray {
                 Response (*)(const NECKArgs&)
             }
 
-            struct "ActionEntry" as ActionEntry #MistyRose {
+            struct "ActionEntry" as ActionEntry #LightGray {
                 + elementName : const char*
                 + actionName : const char*
                 + fn : ActionFn
                 + next : ActionEntry*
             }
 
-
-
-
-            enum "Response" as Response #MistyRose {
-            <color:red>ALREADY</color>
-            EXECUTED
-            <color:red>INVALID</color>
-            PERCEPTED
-            <color:red>REJECTED</color>
-            <color:red>UNABLE</color>
-            UNAVAILABLE
-            UNCHANGED
-            <color:red>UNKNOWN</color>
+            enum "Response" as Response #LightGray {
+                <b>ALREADY [NOVO]</b>
+                EXECUTED
+                <b>INVALID [NOVO]</b>
+                PERCEPTED
+                <b>REJECTED [NOVO]</b>
+                <b>UNABLE [NOVO]</b>
+                UNAVAILABLE
+                UNCHANGED
+                <b>UNKNOWN [NOVO]</b>
             }
 
-            class NECKArgs #MistyRose {
-
+            class NECKArgs #LightGray {
             }
-
 
             class "Apparatus" as Apparatus {
+
                 - _jslp : JSON_SLP
                 - _actions : ActionEntry*
                 - _percepts : PerceptionEntry*
                 - _sensings : SensingEntry*
                 - _behavings : BehavingEntry*
                 - _apparatusID : uint32_t
+
                 + Apparatus(name : const char*)
                 + name() : const char*
-                --
+                
                 + {static} setPreparation(fn : PreparationFn) : void
-                + <color:red>addAction(elementName : const char*, actionName : const char*, fn : ActionFn) : void</color>
+                + <b>addAction(elementName : const char*, actionName : const char*, fn : ActionFn) : void [NOVO]</b>
                 + addPerception(elementName : const char*, perceptName : const char*, type : PerceptionType, fn : PerceptionFn) : void
                 + addSensing(elementName : const char*, fn : SensingFn) : void
                 + addBehaving(elementName : const char*, fn : BehavingFn) : void
                 + addTrieb(const char* elementName, const char* triebName, TriebFn fn) : void
-                
+
                 + {static} prepare() : void
                 + embody() : void
                 + bodyCycle() : void
-                + <color:orange><b>inhabitance() : void</b></color>
+                + <b>inhabitance() : void [ALTERADO]</b>
                 + streamPercepts() : void
-                + <color:red>streamActions(onlyElement : const char*) : void</color>
-                + <color:red>streamAction(action : String, element : String, args : NECKArgs) : void</color>
+                + <b>streamActions(onlyElement : const char*) : void [NOVO]</b>
+                + <b>streamAction(action : String, element : String, args : NECKArgs) : void [NOVO]</b>
 
                 - perceive(entry : PerceptionEntry*) : PerceptReturn
                 - sendHeader(request : const char*, response : Response) : void
-                - <color:red>sendActionResultJSON(elementName : const char*, actionName : const char*, response : Response) : void</color>
-                - <color:red>dispatchActionUnicast(elementName : const char*, actionName : const char*, args : const NECKArgs&) : Response</color>
-                - <color:red>dispatchActionBroadcast(actionName : const char*, args : const NECKArgs&) : bool</color>
+                - <b>sendActionResultJSON(elementName : const char*, actionName : const char*, response : Response) : void [NOVO]</b>
+                - <b>dispatchActionUnicast(elementName : const char*, actionName : const char*, args : const NECKArgs&) : Response [NOVO]</b>
+                - <b>dispatchActionBroadcast(actionName : const char*, args : const NECKArgs&) : bool [NOVO]</b>
             }
 
             ' Registros gerenciados pelo Apparatus
-            Apparatus ..> Response
-
-            
-
-            
+            Apparatus ..[norank]> Response
         }
 
         DSLApparatus ..down.> Apparatus
-        
-        
     }
 
     package "JsonOverSLP" {
@@ -107,12 +97,19 @@ package "neck2arduino" {
 
     DSLAct ..> DSLElement
     DSLAct ..> ActionEntry
-    Apparatus "1" *-- "0..*" ActionEntry
-    ActionEntry --> ActionFn
-    ActionFn ..> Response
-    ActionFn ..> NECKArgs
 
-    Apparatus *-- JSON_SLP
+    Apparatus "1" *-- "0..*" ActionEntry
+
+    ActionEntry -down-> ActionFn
+
+    Response <.right. ActionFn
+    ActionFn .right.> NECKArgs
+
+    Apparatus *-[norank]- JSON_SLP
+
+    ' Organização visual
+    NECKArgs -[hidden]down-> JSON_SLP
+    Response -[hidden]down-> JSON_SLP
 }
 
 @enduml

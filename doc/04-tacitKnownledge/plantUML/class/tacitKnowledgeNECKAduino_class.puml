@@ -1,11 +1,14 @@
 @startuml
 
 top to bottom direction
+
+skinparam monochrome true
 skinparam classAttributeIconSize 0
 skinparam packageStyle folder
 skinparam linetype ortho
 skinparam nodesep 25
-skinparam ranksep 50
+skinparam ranksep 30
+skinparam shadowing false
 
 hide empty members
 
@@ -13,28 +16,33 @@ package "neck2arduino" {
 
     package "NECK" {
 
+        ' ====================================================
+        ' DSL
+        ' ====================================================
+
         package "DSL" as NECK_DSL {
 
             metaclass "Apparatus" as DSLApparatus <<macro>> {}
 
-            
-            metaclass "TacitKnowledge" as DSLTacitKnowledge <<macro>> #FFDDDD {}
+            metaclass "TacitKnowledge" as DSLTacitKnowledge <<macro>> #LightGray {}
 
-
-        
-
-            DSLApparatus "1" *-- "0..*" DSLTacitKnowledge
+            DSLApparatus "1" *-right- "0..*" DSLTacitKnowledge
 
         }
 
 
+        ' ====================================================
+        ' CORE
+        ' ====================================================
+
         package "CORE" as NECK_CPP {
 
+            struct "TacitEntry" as TacitEntry #LightGray {
 
-            struct "TacitEntry" as TacitEntry #FFDDDD {
                 + skill : const char*
                 + context : const char*
                 + plan : const char*
+
             }
 
 
@@ -51,8 +59,6 @@ package "neck2arduino" {
                 + Apparatus(name : const char*)
                 + name() : const char*
 
-                --
-
                 + {static} setPreparation(fn : PreparationFn) : void
                 + addAction(elementName : const char*, actionName : const char*, fn : ActionFn) : void
                 + addPerception(elementName : const char*, perceptName : const char*, type : PerceptionType, fn : PerceptionFn) : void
@@ -63,13 +69,13 @@ package "neck2arduino" {
                 + {static} prepare() : void
                 + embody() : void
                 + bodyCycle() : void
-                + <color:orange><b>inhabitance() : void</b></color>
+                + <b>inhabitance() : void [ALTERADO]</b>
 
                 + streamPercepts() : void
                 + streamTriebs() : void
                 + streamActions(onlyElement : const char*) : void
                 + streamAction(action : String, element : String, args : NECKArgs) : void
-                + <color:red><b>streamKnowHow() : void</b></color>
+                + <b>streamKnowHow() : void [NOVO]</b>
 
                 - perceive(entry : PerceptionEntry*) : PerceptReturn
                 - sendHeader(request : const char*, response : Response) : void
@@ -78,19 +84,31 @@ package "neck2arduino" {
                 - dispatchActionBroadcast(actionName : const char*, args : const NECKArgs&) : bool
                 - sendTriebJSON(elementName : const char*, triebName : const char*, drang : double) : void
 
-                {static} - <color:red><b>copyPROGMEM(source : const char*, output : char*, outputSize : size_t) : void</b></color>
+                {static} - <b>copyPROGMEM(source : const char*, output : char*, outputSize : size_t) : void [NOVO]</b>
 
             }
 
         }
 
 
+        ' ====================================================
+        ' RELACIONAMENTOS DSL - CORE
+        ' ====================================================
+
         DSLApparatus ..down.> Apparatus
+
+        DSLTacitKnowledge .[norank].> TacitEntry
+
+        Apparatus ..down.> TacitEntry : streamKnowHow()
 
     }
 
 
-    package "JsonOverSLP" {
+    ' ========================================================
+    ' JSON OVER SLP
+    ' ========================================================
+
+    package "JsonOverSLP" as pkg_jsonslp {
 
         class "JSON_SLP" as JSON_SLP {
         }
@@ -98,24 +116,18 @@ package "neck2arduino" {
     }
 
 
-
-
-    ' ========================================================
-    ' CONHECIMENTO TÁCITO
-    ' ========================================================
-
-    DSLTacitKnowledge ..> TacitEntry
-
-    Apparatus ..> TacitEntry : streamKnowHow()
-
-
     ' ========================================================
     ' COMUNICAÇÃO
     ' ========================================================
 
-    Apparatus *-- JSON_SLP
+    Apparatus *-down- JSON_SLP
 
 
+    ' ========================================================
+    ' ORGANIZAÇÃO VISUAL
+    ' ========================================================
+
+    TacitEntry -[hidden]down- JSON_SLP
 
 }
 

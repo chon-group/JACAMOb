@@ -19,6 +19,13 @@ mas proofJACAMOb {
     roles: housekeeper in householdStaff
   }
 
+/* compatibility with first version... see https://doi.org/10.65109/QIVX3835
+  body rosie{
+    apparatus duster     : neck.defaults.SerialApparatus("/dev/ttyEmulatedPort0")
+    apparatus locomotion : neck.defaults.SerialApparatus("/dev/ttyEmulatedPort1")
+  }
+*/
+
   workspace livingRoom {
     artifact presenceSensor : jetsons.home.PresenceSensor()
     artifact airConditioner : jetsons.home.AirConditioner()

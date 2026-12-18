@@ -2,51 +2,29 @@ package neck.model;
 
 import java.io.Serializable;
 import java.util.*;
-
-import jacamo.project.JaCaMoProject;
 import jason.mas2j.ClassParameters;
 
 
 public class BodyParameters implements Serializable {
-
-    private static final long serialVersionUID = 1L;
-
-    private JaCaMoProject project;
     private String name;
     private Map<String,ClassParameters> apparatus = new HashMap<>();
     private boolean debug = false;
 
-    public BodyParameters(JaCaMoProject project) {
-        this.project = project;
+   public void setName(String n) {
+        name = n;
     }
 
-    public void setName(String n) { name = n; }
-    public String getName()       { return name; }
+    public String getName() {
+        return name;
+    }
 
     public void addApparatus(String apparatusName, ClassParameters className) {
         apparatus.put(apparatusName,className);
     }
 
-     public Integer getApparatusCount() {
-        return apparatus.size();
-    }
-
     public Set<Map.Entry<String, ClassParameters>> getApparatusEntries() {
         return apparatus.entrySet();
     }
-
-    public Collection<ClassParameters> getApparatusValues() {
-        return apparatus.values();
-    }
-
-    public void setDebug(boolean on) {
-        //debug = on; TODO: it is not working
-        System.err.println("debug option for workspace is not working and is disabled, try web inspector instead.");
-    }
-    public boolean hasDebug() {
-        return debug;
-    }
-    
 
     @Override
     public String toString() {
@@ -56,17 +34,6 @@ public class BodyParameters implements Serializable {
         }
         s.append("   }");
         return s.toString();
-    }
-
-//    @Override
-//    public boolean equals(Object o) {
-//        if (! (o instanceof JaCaMoBodyParameters)) return false;
-//        return this.name.equals( ((JaCaMoBodyParameters)o).name );
-//    }
-
-    @Override
-    public int hashCode() {
-        return name.hashCode();
     }
 
 }

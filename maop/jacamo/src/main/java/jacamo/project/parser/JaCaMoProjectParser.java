@@ -548,7 +548,8 @@ project.parserFinished(); {if ("" != null) return project;}
 
   final public void agent() throws ParseException {Token agType; Token agName; Token qty; Token opt; Token t; Object oval; String ns = null;
                               JaCaMoAgentParameters ag = new JaCaMoAgentParameters(project);
-                              BodyParameters bdy = new BodyParameters(project);
+                              //BodyParameters bdy = new BodyParameters(project);
+                              BodyParameters bdy = new BodyParameters();
                               ClassParameters arch;
                               Literal l;
                               List<String> instances = new ArrayList<String>();
@@ -1156,7 +1157,8 @@ if (instances.isEmpty()) {
 }
 
   final public void body() throws ParseException {Token t;
-                  BodyParameters bdy = new BodyParameters(project);
+                  //BodyParameters bdy = new BodyParameters(project);
+                  BodyParameters bdy = new BodyParameters();
     jj_consume_token(BODY);
     t = jj_consume_token(ATOM);
 bdy.setName(t.image);

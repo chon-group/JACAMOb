@@ -1,0 +1,95 @@
+ 
+/'  ************** INSTRUCTIONS ****************************************
+CLI:    sudo apt install graphviz plantuml; plantuml -tpdf arquivo.puml
+Online: https://www.planttext.com
+VSCode: https://marketplace.visualstudio.com/items?itemName=jebbs.plantuml
+'/
+@startuml
+
+participant JaCaMo
+participant NECK
+participant Jason
+participant JaCa
+participant CArtAgO
+participant DEVICE
+
+
+    activate JaCaMo
+== CARREGAMENTO DO SISTEMA MULTIAGENTE ==
+
+    JaCaMo -> JaCaMo: infra.JaCaMoLauncher.create()
+
+        group #faf6f1 Instanciação da Dimensão Ambiental
+            JaCaMo -> JaCa : jacamo.platform.Cartago.init()
+            activate JaCa
+            JaCa -> CArtAgO : CartagoEnvironment.init()
+            activate CArtAgO
+            CArtAgO -> CArtAgO : Workspace.\nmakeArtifact()
+            return
+            return
+        end
+
+        group #faf6f1 Dimensão Organizacional
+
+            JaCaMo -> JaCaMo: platform.Moise.init()
+            JaCaMo -> JaCaMo: platform.Sai.init()
+        end
+
+        group #faf6f1 Instanciação da Dimensão dos Agentes
+
+        JaCaMo -> Jason : infra.JaCaMoLauncher.createAgs()
+        activate Jason
+        Jason -> Jason : infra.local.RunLocalMAS.\ncreateAgs()
+        Jason -> Jason : mas2j.AgentParameters.\naddArchClass()
+        Jason -> Jason : infra.local.LocalAgArch.\ncreateArchs()
+        Jason -> Jason : asSemantics.Agent.\ncreate()
+        Jason -> Jason : asSemantics.Agent.\ninitAg()
+        Jason -> Jason : pl.PlanLibrary.add()
+        Jason -> Jason : asSemantics.Agent.\naddInitBel()
+        Jason -> Jason : asSemantics.Agent.\naddInitialGoalsInTS()
+        return
+        
+        
+        
+
+        JaCaMo -> JaCa : infra.JaCaMoAgArch.init()
+        activate JaCa
+
+        JaCa -> JaCa : CAgentArch.initBridge()
+
+        JaCa -> CArtAgO : CartagoEnvironment.\nstartSession()
+        activate CArtAgO
+        CArtAgO -> CArtAgO : Artifact.\ndefineObsProperty()
+        return
+        return
+        
+
+    group #aeabab Instanciação Corporal dos Agentes
+        
+        activate DEVICE
+        DEVICE -> DEVICE : Preparation()
+        DEVICE -> DEVICE : Serial.begin(115200bps)
+
+        JaCaMo -> NECK : infra.JaCaMoAgArch.embody()
+        activate NECK
+        
+        NECK -> NECK : Body.attachApparatus()
+        NECK -> DEVICE : defaults.SerialApparatus.attach()
+        activate DEVICE
+        DEVICE -> DEVICE :  NECKApparatus.embody()
+        
+        return
+        
+        
+        NECK --> JaCaMo 
+        deactivate NECK
+        end
+        end
+
+        
+    
+
+deactivate JaCaMo
+
+@enduml
+

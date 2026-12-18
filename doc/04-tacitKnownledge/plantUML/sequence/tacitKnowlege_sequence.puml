@@ -6,12 +6,10 @@ VSCode: https://marketplace.visualstudio.com/items?itemName=jebbs.plantuml
 '/
 
 @startuml
-actor Designer
 participant JaCaMo
 participant Jason
 participant NECK
-participant JaCa
-participant CArtAgO
+
 participant DEVICE
 
 activate JaCaMo
@@ -36,7 +34,7 @@ activate NECK
                 activate DEVICE
                 DEVICE -> DEVICE : NECKApparatus.embody()
                 return
-                group #f19890 Assimilação do Conhecimento Tácito
+                group #aeabab Assimilação do Conhecimento Tácito
                     NECK -> NECK : Apparatus.loadTacitKnowledge()
                     activate NECK
                     NECK -> DEVICE : defaults.SerialApparatus.requestKnowHow()
@@ -71,7 +69,7 @@ activate NECK
 
     JaCaMo -> NECK : infra.JaCaMoLauncher.start()
 
-    group #f19890 Inicialização do Monitoramento Corporal
+    group #aeabab Inicialização do Monitoramento Corporal
         
         NECK -> NECK : util.EmbodimentMonitor.start()
         activate NECK
@@ -97,13 +95,13 @@ end
 
         group #faf6f1 act
         
-            group #f19890 Desacoplamento Corporal
+            group #d5d3d3 Desacoplamento Corporal
                 Jason -> NECK : stdlib.myBody.dettach.execute()
 
                 NECK -> NECK : internalActions.DetachApparatus.execute()
                 activate NECK
 
-                group #f19890 Remoção do Conhecimento Tácito
+                group #aeabab Remoção do Conhecimento Tácito
 
                     NECK -> NECK : Body.getPlansByApparatusName()
                     activate NECK

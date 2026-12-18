@@ -4,8 +4,14 @@ Online: https://www.planttext.com
 VSCode: https://marketplace.visualstudio.com/items?itemName=jebbs.plantuml
 '/
 @startuml
+skinparam BoxPadding 5
+skinparam SequenceMessageAlign center
+skinparam responseMessageBelowArrow true
+skinparam maxMessageSize 100
 
-actor Designer
+hide footbox
+
+
 participant JaCaMo
 participant Jason
 participant NECK
@@ -28,31 +34,23 @@ group jason.infra.local.LocalAgArch.reasoningCycle()
     group jason.infra.local.LocalAgArch.deliberate
 
     end
-
     group jason.infra.local.LocalAgArch.act
-        alt Caso 1
-            group Ação Interna
-            Jason -> Jason : LocalAgArch.act()
-            activate Jason
+        Jason -> Jason : LocalAgArch.act()
+        activate Jason
                 Jason -> Jason : TransitionSystem.act()
                 activate Jason
                     Jason -> Jason : TransitionSystem.applyExecInt()
+            
+        alt Caso 1
+            group Ação Interna
+            
                     activate Jason
                         Jason -> Jason : jason.stdlib.[ACTION-NAME].execute()
                         activate Jason
                         return result
-                    return result
-                return result
-            return result
             end 
         else Caso 2
-            group #e48383 Ação coporal
-            Jason -> Jason : LocalAgArch.act()
-            activate Jason
-                Jason -> Jason : TransitionSystem.act()
-                activate Jason
-                    Jason -> Jason : TransitionSystem.applyExecInt()
-                    activate Jason
+            group #aeabab Ação coporal
                         Jason -> NECK : jason.stdlib.myBody.act.execute() 
                         activate NECK
                             NECK -> NECK : internalActions.Act.execute() 
@@ -81,29 +79,16 @@ group jason.infra.local.LocalAgArch.reasoningCycle()
                                 return result
                             return result
                         return result
-                    return result
-                return result
-            return result
         end
         else Caso 3
         group Ação Ambiental (REQUISIÇÃO)
-            Jason -> Jason : LocalAgArch.act()
-            activate Jason
-                Jason -> Jason : TransitionSystem.act()
-                activate Jason
-                    Jason -> Jason : TransitionSystem.applyExecInt()
-                    activate Jason
                         Jason -> JaCa : AgArch.act()
                         activate JaCa
                             JaCa -> CArtAgO : CAgentArch.act()
                             activate CArtAgO
-                                CArtAgO -> CArtAgO : IAgentSession.doAction()
+                                CArtAgO -> CArtAgO : IAgentSession.\ndoAction()
                             return actionId
-                        return 
-                    return 
-                return 
-            return                 
-        
+                        return         
         end
         end
     end
@@ -120,9 +105,9 @@ group  jason.infra.local.LocalAgArch.reasoningCycle()
         activate Jason
         group Ação Ambiental (RESPOSTA)
             activate JaCa
-            JaCa -> CArtAgO : CAgentArch.perceive()
+            JaCa -> CArtAgO : CAgentArch.\nperceive()
                 activate CArtAgO
-                    CArtAgO -> CArtAgO: AgentSession.fetchNextPercept()
+                    CArtAgO -> CArtAgO: AgentSession.\nfetchNextPercept()
                 return
                 JaCa -> Jason : AgArch.actionExecuted()           
                 activate Jason

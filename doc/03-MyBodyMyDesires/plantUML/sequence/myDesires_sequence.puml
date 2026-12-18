@@ -7,12 +7,9 @@ VSCode: https://marketplace.visualstudio.com/items?itemName=jebbs.plantuml
 @startuml
 
 
-actor Designer
-participant JaCaMo
+
 participant NECK
 participant Jason
-participant JaCa
-participant CArtAgO
 participant DEVICE
 
 activate DEVICE
@@ -31,7 +28,7 @@ activate Jason
             activate DEVICE
             return
             
-            group #f19890 Instanciação dos Desejos Corporais
+            group #aeabab Instanciação dos Desejos Corporais
                 DEVICE -> DEVICE : NECKApparatus.streamTriebs()
                 activate DEVICE
                 DEVICE -> DEVICE : NECKApparatus.sendTriebJSON()
@@ -52,22 +49,22 @@ activate Jason
             return
 
 
-            group #f19890 Revisão dos Desejos Corporais
+            group #aeabab Revisão dos Desejos Corporais
             NECK -> NECK : Body.bodyDesireRevisionFunction()
             activate NECK
             NECK -> Jason : Body.isDesireAlreadyIntentioned()
             activate Jason
-            Jason -> Jason : asSemantics.Circumstance.getAllIntentions()
+            Jason -> Jason : asSemantics.Circumstance.\ngetAllIntentions()
             return
             
             NECK -> Jason : Body.isDesireAlreadyEvent()
             activate Jason
-            Jason -> Jason : asSemantics.Circumstance.getEvents()
+            Jason -> Jason : asSemantics.Circumstance.\ngetEvents()
             return
 
             NECK -> Jason : new Event(new Trigger(add, achieve, desire))
             activate Jason
-            Jason -> Jason : transitionSystem.updateEvents(ev);
+            Jason -> Jason : transitionSystem.\nupdateEvents(ev);
             return
             end
 
